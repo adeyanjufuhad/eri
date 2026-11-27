@@ -59,3 +59,21 @@ Checked and not used:
 - Rolling counter (Bencho, MIT, free): a +/- number input, not a display. Count Up's roll mode covers §3.
 
 Not opened yet: BoardUI, HorizonX (paid), ObsidianUI and transitions.dev. Every section is already covered above, so only open them if a shortlisted piece fails on Day 5–6.
+
+## App (Flutter) ports, 27 Nov 2026
+
+React Bits components are React; the app is Flutter, so each one was **ported** (the source read as text, its recipe rebuilt with Flutter widgets), restyled to `docs/DESIGN.md` tokens (Round 3 radius scale, verdict colours, Lexend/Inter), and given Eri's motion rules (strong ease-out, transform/opacity only, reduced motion respected).
+
+**Licence:** React Bits is **MIT + Commons Clause** © David Haz (github.com/DavidHDev/react-bits). Using and adapting the components inside an app is allowed; selling the components themselves (for example as a component library) is not. Each ported file carries this credit in its header.
+
+| Component | Source | Flutter file | Used in | What changed |
+|---|---|---|---|---|
+| Glass Surface | reactbits.dev/components/glass-surface | `lib/theme/glass.dart` (`GlassSurface`) | Bottom nav bar and its thumb | Kept its CSS recipe: blur 12, saturate 1.4, brightness 1.04, light tint, inset highlight/shade, soft outer shadows. Its SVG displacement map (R/G/B offsets 0/10/20) has no Flutter backdrop equivalent, so a faint blue/red rim stands in for the dispersion. |
+| (built on Glass Surface) | — | `lib/theme/glass.dart` (`LiquidGlassNav`) | Tab bar (Today / Products / Orders) | Eri's own liquid-glass slider: the glass thumb follows the finger 1:1, rubber-bands past the ends, and springs (stiffness 520, damping 40, interruptible) to the velocity-projected nearest tab. Selection haptic on landing; tap to jump; reduced motion jumps. Replaces the Round 4 dark pill bar. Tested in `test/nav_test.dart`. |
+| Magic Bento | reactbits.dev/components/magic-bento | `lib/theme/bento.dart` | Today summary (money in, sales, profit, net, spent); Books summary | Kept the unequal tile grid, the spotlight that follows the pointer across the whole grid, and the border glow within 75% of the spotlight radius. Dropped particles, tilt, magnetism and click ripples. Replaces the Round 4 gradient hero card. |
+| Counter | reactbits.dev/components/counter | `lib/theme/bits.dart` (`RollingMoney`) | Money-in tile on Today | Digit columns roll on change, one screen-reader label, scales down for big amounts. |
+| Spotlight Card | reactbits.dev/components/spotlight-card | `lib/theme/bits.dart` (`Spotlight`) | Claim and Needs-you cards, product cards | A glow under the finger while pressing, instead of on mouse hover. |
+| Animated List | reactbits.dev/components/animated-list | `lib/theme/bits.dart` (`RevealScope`/`RevealItem`) | Products, Orders, quick actions | Scale 0.94→1 + fade, 40 ms stagger, once per app session; no keyboard selection or scroll gradients. |
+| Stepper | reactbits.dev/components/stepper | `lib/theme/bits.dart` (`EriStepper`) | First-run onboarding | Numbered dots, connector fills by scaleX, direction-aware slide, height eases. |
+
+**Removed as generic "AI" patterns:** the blue-to-violet stock gradient on the Today hero (now one solid Eri-blue bento tile), and the ⚠ emoji on the Canary pill. Chat sample text in the debug feed keeps its emoji because it imitates a real message.

@@ -70,18 +70,22 @@ class OrdersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Orders')),
-      floatingActionButton: PressScale(
-        enabled: products.isNotEmpty,
-        child: FloatingActionButton.extended(
-          onPressed: products.isEmpty ? null : () => showEriSheet<void>(context, (_) => const NewOrderForm()),
-          icon: const Icon(Icons.add),
-          label: const Text('New order'),
+      // lifted by the glass bar's height (the tab Scaffold extends content under the bar)
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: PressScale(
+          enabled: products.isNotEmpty,
+          child: FloatingActionButton.extended(
+            onPressed: products.isEmpty ? null : () => showEriSheet<void>(context, (_) => const NewOrderForm()),
+            icon: const Icon(Icons.add),
+            label: const Text('New order'),
+          ),
         ),
       ),
       body: RevealScope(
         id: 'orders',
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 96 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (orders.isEmpty)
               EriCard(

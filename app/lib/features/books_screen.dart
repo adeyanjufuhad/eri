@@ -4,6 +4,7 @@ import 'package:eri/books/pnl.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
+import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/eri_theme.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -62,45 +63,74 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
               key: ValueKey(week),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                EriCard(
+                // Magic Bento (React Bits): headline, two small facts, then the statement
+                BentoScope(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Net profit · $period',
-                        style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
-                      ),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          naira(p.netKobo),
-                          style: display(36, color: p.netKobo < 0 ? v.notReceived : EriColors.foreground),
+                      BentoTile(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Net profit · $period',
+                              style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
+                            ),
+                            const SizedBox(height: 6),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                naira(p.netKobo),
+                                style: display(36, color: p.netKobo < 0 ? v.notReceived : EriColors.foreground),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${p.salesCount} ${p.salesCount == 1 ? 'sale' : 'sales'} · only money that reached your bank',
+                              style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${p.salesCount} ${p.salesCount == 1 ? 'sale' : 'sales'} · only money that reached your bank',
-                        style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
+                      const SizedBox(height: 10),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _Mini(
+                                'Gross margin',
+                                p.salesKobo == 0 ? '–' : '${(p.grossProfitKobo * 100 / p.salesKobo).round()}%',
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _Mini(
+                                'Biggest expense',
+                                p.expenses.isEmpty ? 'None' : p.expenses.keys.first.label,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                EriCard(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                  child: Column(
-                    children: [
-                      _Line('Sales', p.salesKobo),
-                      _Line('Cost of goods', -p.cogsKobo),
-                      const Divider(height: 20),
-                      _Line('Gross profit', p.grossProfitKobo, bold: true),
-                      if (p.deliveryKobo > 0) _Line('Delivery fees collected', p.deliveryKobo),
-                      _Line('Expenses', -p.expensesKobo),
-                      for (final e in p.expenses.entries) _Line(e.key.label, -e.value, indent: true),
-                      const Divider(height: 20),
-                      _Line('Net', p.netKobo, bold: true, color: p.netKobo < 0 ? v.notReceived : v.landed),
+                      const SizedBox(height: 10),
+                      BentoTile(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                        child: Column(
+                          children: [
+                            _Line('Sales', p.salesKobo),
+                            _Line('Cost of goods', -p.cogsKobo),
+                            const Divider(height: 20),
+                            _Line('Gross profit', p.grossProfitKobo, bold: true),
+                            if (p.deliveryKobo > 0) _Line('Delivery fees collected', p.deliveryKobo),
+                            _Line('Expenses', -p.expensesKobo),
+                            for (final e in p.expenses.entries) _Line(e.key.label, -e.value, indent: true),
+                            const Divider(height: 20),
+                            _Line('Net', p.netKobo, bold: true, color: p.netKobo < 0 ? v.notReceived : v.landed),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -243,4 +273,21 @@ class _WeekBars extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Mini extends StatelessWidget {
+  const _Mini(this.label, this.value);
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) => BentoTile(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13)),
+        const SizedBox(height: 10),
+        Text(value, style: display(20), overflow: TextOverflow.ellipsis),
+      ],
+    ),
+  );
 }

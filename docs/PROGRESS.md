@@ -55,3 +55,10 @@
   - **Limit:** claims are judged by the Flutter side (on each alert, every 30 s while Eri is alive, and on reopen). If Android has fully closed Eri, a 10-minute timeout is only noticed when Eri next runs. Fix later: a headless Flutter engine started from the listener service, or a small native timer.
 - **Landing page:** Canary copy now matches the app (one-tap reports, image + name hashes only, "1 report per phone"). `90acafe`
 - **Tests:** 87/87.
+
+## Fri 27 Nov 2026 (UI rebuilt from real components)
+- Fuhad: the app looked "too much like AI slop". Rebuilt the main surfaces from React Bits components (source read as text, ported to Flutter); all logged with licence in `docs/COMPONENTS.md`.
+- **Liquid-glass slider nav** (on React Bits Glass Surface): frosted bar (blur + saturation + specular edge + inner highlight) with a draggable glass thumb that springs to the nearest tab, rubber-bands at the ends, haptic on landing, tap to jump. Content now scrolls under the bar; add buttons are lifted above it.
+- **Magic Bento** on Today (money in on the only solid tile, then Sales/Profit/Net/Spent at unequal widths, Net opens Books) and Books (net, gross margin, biggest expense, statement). Stock gradient and emoji removed.
+- Tests: 92/92, including `test/nav_test.dart` (drag past halfway snaps to the next tab, short drag springs back, flick carries on, tap selects, rubber-band at the end, reduced motion jumps). Two preview screenshots: bento and glass bar render; backdrop blur visible through the bar.
+- Not done (kept cost down): 21st.dev, Elastic Slider, sheets restyle. Not yet seen on the real phone.

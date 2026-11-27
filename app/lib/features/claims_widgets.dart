@@ -225,7 +225,7 @@ class CanaryNote extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Pill(
-          '⚠ Flagged by $n Eri ${n == 1 ? 'vendor' : 'vendors'} in the last 30 days',
+          'Flagged by $n Eri ${n == 1 ? 'vendor' : 'vendors'} in the last 30 days',
           color: v.notReceived.withValues(alpha: 0.1),
           textColor: v.notReceived,
         ),

@@ -10,6 +10,7 @@ import 'package:eri/receipts/share.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/eri_theme.dart';
 
 /// No Android in tests: no listener, nothing queued, access granted.
@@ -84,8 +85,10 @@ void main() {
       await tester.tap(find.text('Today'));
       await settle();
       expect(find.textContaining('Sold: Ankara Gown · +₦7,500 · 3 left'), findsOneWidget);
-      expect(find.text('Profit ₦7,500'), findsOneWidget);
-      expect(find.text('1 sale'), findsOneWidget);
+      // the bento tiles: label + value in the same tile
+      Finder tile(String label) => find.ancestor(of: find.text(label), matching: find.byType(BentoTile)).first;
+      expect(find.descendant(of: tile('Profit'), matching: find.text('₦7,500')), findsOneWidget);
+      expect(find.descendant(of: tile('Sales'), matching: find.text('1')), findsOneWidget);
       expect(find.textContaining('Needs you'), findsNothing);
 
       // unmount (cancels the drift streams), then close the database on real async

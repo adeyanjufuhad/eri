@@ -18,11 +18,15 @@ class ProductsScreen extends ConsumerWidget {
     final v = Theme.of(context).extension<EriVerdicts>()!;
     return Scaffold(
       appBar: AppBar(title: const Text('Products')),
-      floatingActionButton: PressScale(
-        child: FloatingActionButton.extended(
-          onPressed: () => showEriSheet<void>(context, (_) => const ProductForm()),
-          icon: const Icon(Icons.add),
-          label: const Text('Add product'),
+      // lifted by the glass bar's height (the tab Scaffold extends content under the bar)
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: PressScale(
+          child: FloatingActionButton.extended(
+            onPressed: () => showEriSheet<void>(context, (_) => const ProductForm()),
+            icon: const Icon(Icons.add),
+            label: const Text('Add product'),
+          ),
         ),
       ),
       body: products.isEmpty
@@ -39,7 +43,7 @@ class ProductsScreen extends ConsumerWidget {
           : RevealScope(
               id: 'products',
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 96 + MediaQuery.paddingOf(context).bottom),
                 itemCount: products.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {

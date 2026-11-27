@@ -9,7 +9,7 @@ import 'package:eri/features/home_screen.dart';
 import 'package:eri/features/orders_screen.dart';
 import 'package:eri/features/products_screen.dart';
 import 'package:eri/features/receipt_screen.dart';
-import 'package:eri/features/tab_bar.dart';
+import 'package:eri/theme/glass.dart';
 import 'package:eri/receipts/share.dart';
 import 'package:eri/features/welcome_screen.dart';
 import 'package:eri/listener/ingest.dart';
@@ -124,13 +124,14 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    // screens end above the bar (so add buttons and snackbars are never hidden behind it); the bar
-    // floats on the same background with its own margins
+    // content scrolls under the glass bar (that's what the glass refracts); each screen pads its list by
+    // MediaQuery's bottom padding, which the Scaffold sets to the bar's height
+    extendBody: true,
     body: shell,
-    bottomNavigationBar: EriTabBar(
+    bottomNavigationBar: LiquidGlassNav(
       tabs: _tabs,
       index: shell.currentIndex,
-      onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+      onSelect: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
     ),
   );
 }

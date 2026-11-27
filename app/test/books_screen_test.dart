@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Net profit · Fri 27 Nov'), findsOneWidget);
     expect(find.text('₦50,000'), findsOneWidget); // sales
     expect(find.text('−₦35,000'), findsOneWidget); // cost of goods
-    expect(find.text('Dispatch'), findsOneWidget);
+    expect(find.text('Dispatch'), findsNWidgets(2)); // the statement line and the Biggest expense tile
     // 15,000 gross + 1,500 delivery − 4,150 dispatch
     expect(find.text('₦12,350'), findsNWidgets(2)); // headline and the Net line
     expect(find.text('Day by day'), findsNothing);
