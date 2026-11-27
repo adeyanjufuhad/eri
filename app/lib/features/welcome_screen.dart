@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bits.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -43,7 +44,7 @@ class WelcomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
-            Text('eri', style: display(28)),
+            const Align(alignment: Alignment.centerLeft, child: EriWordmark(height: 26)),
             const SizedBox(height: 28),
             // first run only: three short steps (React Bits Stepper), the connector fills as the vendor goes
             EnterOnce(

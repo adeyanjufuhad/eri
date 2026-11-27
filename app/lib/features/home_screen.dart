@@ -9,6 +9,7 @@ import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/matcher.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/bits.dart';
 import 'package:eri/theme/motion.dart';
@@ -33,19 +34,11 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
           children: [
-            // header: who and when, with the two utilities as round buttons (Round 4, A2)
+            // header: the brand and the two utilities, then who and when (Round 4, A2)
             Row(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(greeting, style: const TextStyle(color: EriColors.mutedForeground, fontSize: 14)),
-                      const SizedBox(height: 2),
-                      Text('Your money today', style: display(24)),
-                    ],
-                  ),
-                ),
+                const EriWordmark(height: 20),
+                const Spacer(),
                 _RoundIcon(
                   icon: Icons.receipt_long_outlined,
                   tooltip: 'Alert log (on this phone)',
@@ -57,6 +50,15 @@ class HomeScreen extends ConsumerWidget {
                   tooltip: 'Settings',
                   onTap: () => showEriSheet<void>(context, (_) => const SettingsSheet()),
                 ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(greeting, style: const TextStyle(color: EriColors.mutedForeground, fontSize: 14)),
+                const SizedBox(height: 2),
+                Text('Your money today', style: display(24)),
               ],
             ),
             const SizedBox(height: 16),
