@@ -84,7 +84,7 @@ function Dashboard() {
       <p className="mt-2.5 text-[11px] text-muted-foreground">Good afternoon</p>
 
       {/* Magic Bento, as in the app */}
-      <div className="mt-2 rounded-[18px] bg-primary px-3.5 pb-3.5 pt-3 text-white">
+      <div className="mt-2 rounded-[18px] bg-[#132334] px-3.5 pb-3.5 pt-3 text-white">
         <div className="flex items-baseline justify-between gap-2 text-[10px]">
           <span className="text-white/85">Real money in today</span>
           <span className="text-white/60">from bank alerts</span>
@@ -124,8 +124,8 @@ function Dashboard() {
       {/* the liquid-glass slider nav (React Bits Glass Surface in the app): frosted bar, glass thumb on Today */}
       <div className="absolute inset-x-3 bottom-3" aria-hidden>
       <div className="glass grid h-11 grid-cols-3 items-center rounded-full px-1 text-[9.5px] font-semibold">
-        <span className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white/80 shadow-[inset_0_1px_0_rgb(255_255_255),0_4px_12px_-6px_rgb(15_20_29/0.35)]" />
-        <span className="relative text-center text-primary">Today</span>
+        <span className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-[#132334]/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_4px_12px_-6px_rgb(15_20_29/0.35)]" />
+        <span className="relative text-center text-white">Today</span>
         <span className="relative text-center text-muted-foreground">Products</span>
         <span className="relative text-center text-muted-foreground">Orders</span>
       </div>

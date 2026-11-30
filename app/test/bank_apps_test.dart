@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:eri/data/db.dart';
 import 'package:eri/features/sheets.dart';
+import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
 import 'package:eri/theme/micro.dart';
@@ -73,5 +74,41 @@ void main() {
     expect(tile(tester, 'GTBank').onChanged, isNull);
     expect(find.text('Not on this phone'), findsWidgets);
     expect(tile(tester, 'OPay').onChanged, isNotNull);
+  });
+
+  testWidgets('Settings has a way out: the close button, or dragging the handle down', (tester) async {
+    final db = EriDb(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dbProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          theme: eriTheme(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showEriSheet<void>(context, (_) => const SettingsSheet()),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    // the handle sits just above the title, outside the scrolling content
+    final handle = tester.getTopLeft(find.text('Settings')) + const Offset(150, -24);
+    await tester.flingFrom(handle, const Offset(0, 400), 1500);
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
   });
 }

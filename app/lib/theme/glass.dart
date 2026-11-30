@@ -256,7 +256,7 @@ class _LiquidGlassNavState extends State<LiquidGlassNav> with SingleTickerProvid
                                   scaleY: 1 - stretch / 2,
                                   child: const GlassSurface(
                                     key: ValueKey('nav-thumb'),
-                                    tint: Color(0xB3FFFFFF),
+                                    tint: Color(0xE6132334), // dark navy glass (EriColors.navy at 90%)
                                     blur: 4,
                                     saturation: 1.6,
                                     shadow: false,
@@ -296,7 +296,8 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? EriColors.foreground : EriColors.foreground.withValues(alpha: 0.55);
+    // the selected tab sits on the dark thumb, so it reads white
+    final color = selected ? Colors.white : EriColors.foreground.withValues(alpha: 0.55);
     return Semantics(
       selected: selected,
       button: true,

@@ -88,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   BentoTile(
-                    color: EriColors.primary,
+                    color: EriColors.navy,
                     dark: true,
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                     child: Column(

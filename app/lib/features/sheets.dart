@@ -21,7 +21,7 @@ class SettingsSheet extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Settings', style: display(22)),
+        const SheetHeader('Settings'),
         const SizedBox(height: 16),
         const BankAppsCard(),
         const SizedBox(height: 12),

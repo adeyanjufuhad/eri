@@ -98,6 +98,9 @@ Future<T?> showEriSheet<T>(BuildContext context, Widget Function(BuildContext) b
   isScrollControlled: true,
   useSafeArea: true, // a tall sheet (Settings, with every bank) stops below the status bar
   backgroundColor: EriColors.background,
+  // a grabber you can always see (it sits outside the scrolling content): drag it down to close
+  showDragHandle: true,
+  enableDrag: true,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(EriRadius.xl))),
   // drawer curve; leaving is quicker than arriving (the vendor already decided)
   sheetAnimationStyle: reduceMotion(context)
@@ -111,7 +114,33 @@ Future<T?> showEriSheet<T>(BuildContext context, Widget Function(BuildContext) b
   builder: (ctx) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
     child: SafeArea(
-      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 20), child: builder(ctx)),
+      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), child: builder(ctx)),
     ),
   ),
 );
+
+/// A sheet's title with a round close button, so there's always a visible way out (besides dragging the
+/// handle down or tapping outside).
+class SheetHeader extends StatelessWidget {
+  const SheetHeader(this.title, {super.key});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(title, style: display(22))),
+      PressScale(
+        child: Material(
+          color: EriColors.card,
+          shape: const CircleBorder(),
+          child: IconButton(
+            tooltip: 'Close',
+            icon: const Icon(Icons.close_rounded, size: 20),
+            color: EriColors.foreground,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      ),
+    ],
+  );
+}
