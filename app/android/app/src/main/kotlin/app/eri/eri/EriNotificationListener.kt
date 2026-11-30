@@ -1,6 +1,7 @@
 package app.eri.eri
 
 import android.app.Notification
+import android.os.Build
 import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -36,8 +37,17 @@ class EriNotificationListener : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
         if (text.isBlank()) return
 
+        // Group chats are skipped: customers say "I've paid" to the vendor 1:1, and on a real phone (30 Nov)
+        // group members' messages raised false warnings. Android 9+ marks group conversations; older versions
+        // only give a conversation title for groups. (claims.dart also skips "Group: Sender" / "~ Name" titles.)
+        val group = chat && if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+        } else {
+            !extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE).isNullOrBlank()
+        }
+
         if (chat) {
-            if (!PAID_HINT.containsMatchIn(text)) return
+            if (group || !PAID_HINT.containsMatchIn(text)) return
         } else {
             val known = sbn.packageName in BANK_APPS
             if (!known && !MONEY.containsMatchIn("$title $text")) return

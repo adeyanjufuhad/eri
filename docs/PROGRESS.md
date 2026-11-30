@@ -62,3 +62,10 @@
 - **Magic Bento** on Today (money in on the only solid tile, then Sales/Profit/Net/Spent at unequal widths, Net opens Books) and Books (net, gross margin, biggest expense, statement). Stock gradient and emoji removed.
 - Tests: 92/92, including `test/nav_test.dart` (drag past halfway snaps to the next tab, short drag springs back, flick carries on, tap selects, rubber-band at the end, reduced motion jumps). Two preview screenshots: bento and glass bar render; backdrop blur visible through the bar.
 - Not done (kept cost down): 21st.dev, Elastic Slider, sheets restyle. Not yet seen on the real phone.
+
+## Mon 30 Nov 2026 (hackathon extended; landing + claim fixes)
+- **Hackathon extended:** submissions close 11:59 PM Sun 6 Dec; winners 10 Dec. Needs a public repo and a 3–5 min demo video. CLAUDE.md and PLAN.md updated (`f2e81b5`).
+- **Landing:** React Bits Spotlight Card on the three problem cards; the hero phone now shows the app's new Today (bento + glass tab bar) (`c850921`). Checked in the browser: phone layout fits, glow follows the pointer, no page errors. A stale Turbopack cache (written while the PC was out of memory) kept replaying an `EINVAL` build error; moving `web/.next` aside fixed it.
+- **App revamp on the phone:** the 27 Nov APK (glass nav, Magic Bento, logo) installed on the Tecno KM7; Today renders as designed.
+- **False "they paid" warnings (real phone):** 8 claims, all false: group-chat members ("~ Name"), "So I just send that" (a document, and "Na'am" matched the pidgin "am"), and an all-caps WhatsApp broadcast. Fix: the listener drops group conversations (Android's group flag); `detectClaim` skips group titles, long (>280) or all-caps messages; "send/sent" needs money in the message; loose phrases ("payment made") only count in short messages. 94/94 tests.
+- **Not done:** old false claims stay on this phone until dismissed (their text was already purged, so they can't be re-checked).

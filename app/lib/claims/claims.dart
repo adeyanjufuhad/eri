@@ -21,17 +21,48 @@ class DetectedClaim {
   final int? amountKobo;
 }
 
-// "I've paid", "I have sent it", "I don pay", "I don send am", "check your account", "transfer done", "payment made"
-final _claim = RegExp(
-  r"\b(i\s*(?:'ve|have|has|just|don|do)?\s*(?:just\s+)?(?:paid|pay|sent|send|transferred|transfer|made (?:the )?(?:payment|transfer))\b"
-  r"|check (?:your|ur|ya|my) (?:account|acct|acc|alert|bank|phone)"
-  r"|(?:payment|transfer|money) (?:has been |don |is )?(?:made|sent|done|successful|gone)"
-  r"|(?:transfer|payment) don (?:go|enter|land)"
-  r"|sent (?:it|am|the money)\b"
-  r"|done (?:the )?(?:transfer|payment)"
-  r"|alert (?:don|has) (?:come|enter|land))",
+// What counts as "I've paid". Tightened 30 Nov after a real phone showed false warnings from group chats, a
+// caption ("So I just send that") and an all-caps WhatsApp broadcast.
+
+// First person + a paying verb: "I've paid", "I don pay", "we have transferred", "I made the payment".
+final _paid = RegExp(
+  r"\b(?:i|we)(?:\s*['’]ve|\s+(?:have|has|just|don|do|done|already))*\s+(?:just\s+|already\s+)?"
+  r"(?:paid|pay|transferred|transfer|made (?:the )?(?:payment|transfer))\b",
   caseSensitive: false,
 );
+
+// First person + "sent/send": only a claim when money is mentioned ("I don send the money", "I sent 25k");
+// people send pictures and documents too.
+final _sent = RegExp(
+  r"\b(?:i|we)(?:\s*['’]ve|\s+(?:have|has|just|don|do|done|already))*\s+(?:just\s+|already\s+)?(?:sent|send)\b",
+  caseSensitive: false,
+);
+final _moneyCue = RegExp(
+  r"₦|\bngn\b|\bn\s?\d|\b\d{1,4}\s?k\b|\b(?:money|cash|payment|transfer|alert|account|acct|bank|naira)\b"
+  r"|\b(?:sent|send) am\b", // pidgin "I don send am"; a bare "am" also matches "Na'am"
+  caseSensitive: false,
+);
+
+// Unmistakable on their own: "check your account", "alert don enter", "transfer don land".
+final _strong = RegExp(
+  r"check (?:your|ur|ya) (?:account|acct|acc|alert|bank)"
+  r"|alert (?:don|has) (?:come|enter|land)"
+  r"|(?:transfer|payment) don (?:go|enter|land)",
+  caseSensitive: false,
+);
+
+// Loose phrases ("payment made", "sent it", "done the transfer"): claims only in a short message, so an
+// advert's "payment made easy" or a long broadcast doesn't count.
+final _loose = RegExp(
+  r"(?:payment|transfer|money) (?:has been |don |is )?(?:made|sent|done|successful|gone)"
+  r"|sent (?:it|am|the money)\b"
+  r"|done (?:the )?(?:transfer|payment)",
+  caseSensitive: false,
+);
+const _shortMessage = 80;
+
+// Someone telling you they paid writes a line or two, not a newsletter.
+const _maxLength = 280;
 
 // promises and questions are not claims: "I will pay", "I go send am", "have you received?", "I haven't paid"
 final _notYet = RegExp(
@@ -45,18 +76,34 @@ final _amount = RegExp(
   caseSensitive: false,
 );
 
+/// Mostly capital letters: a broadcast or an advert, not a customer.
+bool _shouting(String text) {
+  final letters = text.replaceAll(RegExp(r'[^A-Za-z]'), '');
+  if (letters.length < 20) return false;
+  final upper = letters.replaceAll(RegExp(r'[^A-Z]'), '').length;
+  return upper / letters.length > 0.7;
+}
+
+bool _saysPaid(String text) {
+  if (_strong.hasMatch(text) || _paid.hasMatch(text)) return true;
+  if (_sent.hasMatch(text) && _moneyCue.hasMatch(text)) return true;
+  return text.length <= _shortMessage && _loose.hasMatch(text);
+}
+
 /// Reads one chat preview. Returns the claim, or null when the message isn't someone saying they paid.
-/// [title] is the notification title: the sender ("Chioma Okafor"), or "Group: Sender" / "Sender @ Group".
+/// [title] is the notification title: the sender ("Chioma Okafor"). Group chats are skipped: the listener drops
+/// them on Android, and here a "Group: Sender" / "Sender @ Group" title or a "~ Name" sender (WhatsApp's mark
+/// for a group member who isn't in your contacts) is skipped too.
 DetectedClaim? detectClaim({required String title, required String text}) {
-  if (!_claim.hasMatch(text) || _notYet.hasMatch(text)) return null;
-  var sender = title.trim();
-  if (sender.contains(':')) sender = sender.split(':').last.trim();
-  if (sender.contains(' @ ')) sender = sender.split(' @ ').first.trim();
-  sender = sender.replaceAll(RegExp(r'\s*\(\d+ messages?\)$'), '').trim();
-  if (sender.isEmpty) return null;
+  final t = text.trim();
+  if (t.length > _maxLength || _shouting(t)) return null;
+  if (!_saysPaid(t) || _notYet.hasMatch(t)) return null;
+
+  final sender = title.trim().replaceAll(RegExp(r'\s*\(\d+ messages?\)$'), '').trim();
+  if (sender.isEmpty || sender.contains(': ') || sender.contains(' @ ') || sender.startsWith('~')) return null;
 
   int? kobo;
-  final m = _amount.firstMatch(text);
+  final m = _amount.firstMatch(t);
   if (m != null) {
     kobo = m.group(1) != null ? parseKobo(m.group(1)!) : int.parse(m.group(2)!) * 100000; // 45k = ₦45,000
   }

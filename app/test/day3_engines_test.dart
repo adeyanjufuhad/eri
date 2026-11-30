@@ -27,7 +27,39 @@ void main() {
       expect(detectClaim(title: 'Chioma', text: "I've sent it, check your account")!.amountKobo, isNull);
       expect(detectClaim(title: 'Chioma', text: 'Transfer don go. ₦45,000')!.amountKobo, 4500000);
       expect(detectClaim(title: 'Ada', text: 'payment made 45k')!.amountKobo, 4500000);
-      expect(detectClaim(title: 'Lagos Buyers: Femi A', text: 'I have paid')!.sender, 'Femi A');
+      expect(detectClaim(title: 'Femi A (2 messages)', text: 'I have paid')!.sender, 'Femi A');
+      expect(detectClaim(title: 'Bola', text: 'Good afternoon ma, I just paid for the gown')!.sender, 'Bola');
+      expect(detectClaim(title: 'Kemi', text: 'I don send the money')!.sender, 'Kemi');
+      expect(detectClaim(title: 'Kemi', text: 'I don send am o')!.sender, 'Kemi');
+      expect(detectClaim(title: 'Kemi', text: 'I sent 25k')!.amountKobo, 2500000);
+      expect(detectClaim(title: 'Kemi', text: 'Alert don enter?'), isNull); // a question, not a claim
+      expect(detectClaim(title: 'Ife', text: 'Done the transfer')!.sender, 'Ife');
+      expect(detectClaim(title: 'Ife', text: 'We have transferred ₦18,000')!.amountKobo, 1800000);
+    });
+    test('false alarms seen on a real phone (30 Nov) are not claims', () {
+      // group chats: "Group: Sender", "Sender @ Group", and WhatsApp's "~ Name" for a member not in contacts
+      expect(detectClaim(title: 'Lagos Buyers: Femi A', text: 'I have paid'), isNull);
+      expect(detectClaim(title: 'Femi A @ Lagos Buyers', text: 'I have paid'), isNull);
+      expect(detectClaim(title: '~ Coach', text: 'I have paid'), isNull);
+      // "send" about a document, not money
+      expect(
+        detectClaim(title: 'AbuYaasir', text: "Na'am. The one I wrote wasn't correct. So I just send that. While I try to fix it"),
+        isNull,
+      );
+      // an all-caps broadcast, and a long advert that happens to say "payment made"
+      expect(
+        detectClaim(title: 'Mike Media', text: '📷 ANOTHER STALITE E PORTAL ACCESS AND BANDWIDTH MAINTENANCE AND PAYMENT MADE EASY'),
+        isNull,
+      );
+      expect(
+        detectClaim(
+          title: 'Mike Media',
+          text: 'Get your portal access sorted today. Data bundles, bandwidth upgrades and maintenance, with payment made easy through our app. Message us for prices.',
+        ),
+        isNull,
+      );
+      // words that merely contain "i" + a verb
+      expect(detectClaim(title: 'Tunde', text: 'Mini payment plan available'), isNull);
     });
     test('promises and questions are not claims', () {
       expect(detectClaim(title: 'Tunde', text: 'I will pay tomorrow'), isNull);
