@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/motion.dart';
 
 /// White rounded surface: the one container style the app uses.
@@ -129,18 +130,89 @@ class SheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(child: Text(title, style: display(22))),
-      PressScale(
-        child: Material(
-          color: EriColors.card,
-          shape: const CircleBorder(),
-          child: IconButton(
-            tooltip: 'Close',
-            icon: const Icon(Icons.close_rounded, size: 20),
-            color: EriColors.foreground,
-            onPressed: () => Navigator.of(context).maybePop(),
+      EriIconButton(icon: Icons.close_rounded, label: 'Close', onPressed: () => Navigator.of(context).maybePop()),
+    ],
+  );
+}
+
+/// What the buyer typed as the transfer's description ("ankara gown"), shown on every alert. When the bank alert
+/// carries none, it says so, so the vendor knows Eri didn't just hide it.
+class BuyerNote extends StatelessWidget {
+  const BuyerNote(this.note, {super.key, this.maxLines = 2});
+  final String? note;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = note?.trim();
+    final has = text != null && text.isNotEmpty;
+    return Semantics(
+      label: has ? 'Description: $text' : 'No description from the sender',
+      excludeSemantics: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.format_quote_rounded,
+              size: 15,
+              color: has ? EriColors.primary : EriColors.mutedForeground.withValues(alpha: 0.6),
+            ),
           ),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              has ? text : 'No description from the sender',
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: has
+                  ? const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: EriColors.foreground,
+                      height: 1.35,
+                    )
+                  : const TextStyle(
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      color: EriColors.mutedForeground,
+                      height: 1.35,
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// − count + for picking quantities. No motion on the number: it's tapped many times per sale.
+class QtyStepper extends StatelessWidget {
+  const QtyStepper({super.key, required this.name, required this.value, required this.onChanged});
+  final String name;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      EriIconButton(
+        icon: Icons.remove_rounded,
+        label: 'One less $name',
+        size: 36,
+        onPressed: value == 0 ? null : () => onChanged(value - 1),
+      ),
+      SizedBox(
+        width: 32,
+        child: Text(
+          '$value',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontFeatures: tabular, fontWeight: FontWeight.w600),
         ),
       ),
+      EriIconButton(icon: Icons.add_rounded, label: 'One more $name', size: 36, onPressed: () => onChanged(value + 1)),
     ],
   );
 }

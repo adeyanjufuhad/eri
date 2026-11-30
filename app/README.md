@@ -1,6 +1,7 @@
 # Eri (Android app)
 
-Reads bank alerts on the vendor's own Android phone, logs real sales, and catches fake "I've paid" claims.
+Reads bank alerts on the vendor's own Android phone (only the bank apps they pick), logs real sales, keeps daily /
+weekly / monthly books, and checks payment screenshots against real credits.
 Android only (`minSdk 24`). See `../CLAUDE.md` and `../docs/PLAN.md`.
 
 ## Run
@@ -9,7 +10,7 @@ Android only (`minSdk 24`). See `../CLAUDE.md` and `../docs/PLAN.md`.
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # drift database code (lib/data/db.g.dart)
 flutter run                                                # on a real phone for notification features
-flutter test                                               # parser + money unit tests
+flutter test                                               # parsers, matching, books, screens, components
 ```
 
 Testing on a phone: follow `../docs/SPIKE.md`.
@@ -21,13 +22,16 @@ Testing on a phone: follow `../docs/SPIKE.md`.
 ## Layout
 
 ```
-android/.../EriNotificationListener.kt  native listener: keeps money-looking notifications, queues them on the phone
+android/.../EriNotificationListener.kt  native listener: reads ONLY the bank apps picked in Settings, queues them on the phone
 android/.../MainActivity.kt             MethodChannel eri/notifications + EventChannel eri/notifications/ping
-lib/listener/                           Dart bridge + ingest (hash → store raw on device → parse → bank event)
+lib/listener/                           Dart bridge + ingest (bank apps only → hash → store raw on device → parse → bank event)
 lib/parsing/bank_alert.dart             deterministic alert parser (amount, direction, sender, note, session ID)
 lib/data/db.dart                        drift tables: raw_notifications (device only, 7 days), bank_events
-lib/features/                           welcome (permission), home (today), alert log (debug)
+lib/features/                           welcome (onboarding: banks, permission), home (today), books, products, orders,
+                                        receipt check, settings sheets, alert log
 lib/theme/eri_theme.dart                tokens from docs/DESIGN.md
+lib/theme/kit.dart                      Eri's own buttons, top bar, chips, rows, dialog (no stock Material widgets)
+lib/theme/micro.dart                    micro-interactions: springs, Rubber Segment, Squish Switch, toast, Status Mark
 ```
 
 ## Rules that matter here

@@ -43,6 +43,10 @@ DateTime startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
 /// Weeks start on Monday.
 DateTime startOfWeek(DateTime d) => startOfDay(d).subtract(Duration(days: d.weekday - DateTime.monday));
 
+/// The 1st of [d]'s month, and the 1st of the next (December rolls into January).
+DateTime startOfMonth(DateTime d) => DateTime(d.year, d.month);
+DateTime startOfNextMonth(DateTime d) => DateTime(d.year, d.month + 1);
+
 bool _inside(DateTime t, DateTime from, DateTime to) => !t.isBefore(from) && t.isBefore(to);
 
 Pnl computePnl({

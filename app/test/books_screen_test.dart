@@ -59,6 +59,14 @@ void main() {
         .toList();
     expect(labels, hasLength(7));
     expect(labels[1], 'Tue: net ₦7,500');
+
+    // this month: both November sales (the bars are a week view only)
+    await tester.scrollUntilVisible(find.text('This month'), -120);
+    await tester.tap(find.text('This month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Net profit · November 2026'), findsOneWidget);
+    expect(find.text('₦19,850'), findsNWidgets(2));
+    expect(find.text('Day by day'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

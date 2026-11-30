@@ -5,6 +5,7 @@ import 'package:eri/data/db.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/bits.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -17,16 +18,14 @@ class ProductsScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider).value ?? const <Product>[];
     final v = Theme.of(context).extension<EriVerdicts>()!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Products')),
+      appBar: const EriTopBar(title: 'Products'),
       // lifted by the glass bar's height (the tab Scaffold extends content under the bar)
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: PressScale(
-          child: FloatingActionButton.extended(
-            onPressed: () => showEriSheet<void>(context, (_) => const ProductForm()),
-            icon: const Icon(Icons.add),
-            label: const Text('Add product'),
-          ),
+        child: EriButton(
+          label: 'Add product',
+          icon: Icons.add_rounded,
+          onPressed: () => showEriSheet<void>(context, (_) => const ProductForm()),
         ),
       ),
       body: products.isEmpty
@@ -53,21 +52,26 @@ class ProductsScreen extends ConsumerWidget {
                     index: i,
                     child: Spotlight(
                       child: PressScale(
-                        child: Material(
-                          color: EriColors.card,
-                          borderRadius: BorderRadius.circular(EriRadius.lg),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(EriRadius.lg),
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () => showEriSheet<void>(context, (_) => ProductForm(product: p)),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => showEriSheet<void>(context, (_) => ProductForm(product: p)),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: EriColors.card,
+                              borderRadius: BorderRadius.circular(EriRadius.lg),
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: 22,
-                                    backgroundColor: EriColors.primary.withValues(alpha: 0.1),
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: EriColors.primary.withValues(alpha: 0.1),
+                                      shape: BoxShape.circle,
+                                    ),
                                     child: Text(
                                       p.name.isEmpty ? '?' : p.name[0].toUpperCase(),
                                       style: const TextStyle(color: EriColors.primary, fontWeight: FontWeight.w700),
@@ -142,7 +146,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(p == null ? 'Add product' : p.name, style: display(22)),
+          SheetHeader(p == null ? 'Add product' : p.name),
           const SizedBox(height: 16),
           TextFormField(
             controller: name,
@@ -176,9 +180,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
               ),
             ),
           const SizedBox(height: 20),
-          PressScale(
-            child: FilledButton(onPressed: _save, child: Text(p == null ? 'Add product' : 'Save')),
-          ),
+          EriButton(label: p == null ? 'Add product' : 'Save', expand: true, onPressed: _save),
         ],
       ),
     );

@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:eri/core/money.dart';
 import 'package:eri/core/time.dart';
+import 'package:eri/features/widgets.dart';
 import 'package:eri/listener/ingest.dart';
 import 'package:eri/parsing/bank_alert.dart' as p;
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 
 /// The Day 1 spike screen: every money-looking notification the listener caught, raw, with whether the
 /// parser understood it. Raw text is on this phone only and deleted after 7 days.
@@ -27,11 +30,15 @@ class DebugFeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final raw = ref.watch(rawProvider).value ?? const [];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Alert log'),
+      appBar: EriTopBar(
+        title: 'Alert log',
         actions: [
           if (kDebugMode || kIsWeb)
-            TextButton.icon(
+            EriButton(
+              label: 'Demo shop',
+              icon: Icons.storefront_outlined,
+              kind: EriButtonKind.secondary,
+              small: true,
               onPressed: () async {
                 // demo catalogue for trying the loop without typing (same products as the landing page)
                 final sales = ref.read(salesProvider);
@@ -54,22 +61,20 @@ class DebugFeedScreen extends ConsumerWidget {
                   }
                 }
               },
-              icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Demo shop'),
             ),
         ],
       ),
       // debug builds and the browser preview (which has no listener) only; never in the release APK
       floatingActionButton: kDebugMode || kIsWeb
-          ? FloatingActionButton.extended(
+          ? EriFab(
+              label: 'Simulate alert',
+              icon: Icons.add_rounded,
               onPressed: () {
                 final s = _samples[DateTime.now().second % _samples.length];
                 ingest(ref.read(dbProvider), sales: ref.read(salesProvider), [
                   p.RawNotification(package: s.$1, title: s.$2, text: s.$3, postedAt: DateTime.now()),
                 ]);
               },
-              icon: const Icon(Icons.add),
-              label: const Text('Simulate alert'),
             )
           : null,
       body: ListView(
@@ -117,7 +122,7 @@ class _RawCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$package · ${clock(postedAt)}',
+                  '${_bankName(package)} · ${clock(postedAt)}',
                   style: const TextStyle(fontSize: 12, color: EriColors.mutedForeground),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -144,11 +149,30 @@ class _RawCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: EriColors.muted, borderRadius: BorderRadius.circular(EriRadius.sm)),
-              child: Text(alert.toString(), style: const TextStyle(fontSize: 12, height: 1.4)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${alert.direction == p.Direction.credit ? 'Money in' : 'Money out'} · ${naira(alert.amountKobo)}'
+                    '${alert.counterparty == null ? '' : ' · ${alert.counterparty}'}',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  BuyerNote(alert.narration),
+                ],
+              ),
             ),
           ],
         ],
       ),
     );
   }
+}
+
+/// "team.opay.pay" → "OPay": the vendor sees their bank, not a package name.
+String _bankName(String package) {
+  for (final b in p.banks) {
+    if (b.packages.contains(package)) return b.name;
+  }
+  return package;
 }

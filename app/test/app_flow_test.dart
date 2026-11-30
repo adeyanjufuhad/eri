@@ -7,6 +7,7 @@ import 'package:eri/matching/sales.dart';
 import 'package:eri/parsing/bank_alert.dart' as p;
 import 'package:eri/providers.dart';
 import 'package:eri/receipts/share.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,14 +56,15 @@ void main() {
       await settle();
 
       // 1. Products → Add product → Ankara Gown, ₦25,000, 4 at ₦17,500
-      await tester.tap(find.widgetWithText(FloatingActionButton, 'Add product'));
+      await tester.tap(find.widgetWithText(EriButton, 'Add product'));
       await settle();
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Ankara Gown');
       await tester.enterText(find.widgetWithText(TextFormField, 'Other words buyers use'), 'gown');
       await tester.enterText(find.widgetWithText(TextFormField, 'Selling price'), '25,000');
       await tester.enterText(find.widgetWithText(TextFormField, 'How many you have'), '4');
       await tester.enterText(find.widgetWithText(TextFormField, 'Cost each'), '17500');
-      await tester.tap(find.widgetWithText(FilledButton, 'Add product'));
+      // the sheet's button (the one behind it on the Products screen has the same label)
+      await tester.tap(find.widgetWithText(EriButton, 'Add product').last);
       await settle();
       expect(find.text('4 left'), findsOneWidget);
 
@@ -70,7 +72,7 @@ void main() {
       // started in the test zone and driven by settle(): the screen's drift streams share the same queue
       final landing = ingest(db, sales: Sales(db), [
         p.RawNotification(
-          package: 'com.google.android.apps.messaging',
+          package: 'com.gtbank.gtworldv1',
           title: 'GTBank',
           text: 'GTBank: Acct 01******89 Cr NGN25,000.00 from CHIOMA OKAFOR Desc: ankara gown Avail Bal: NGN412,300.00',
           postedAt: DateTime.now(),

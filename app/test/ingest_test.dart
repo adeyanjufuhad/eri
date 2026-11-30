@@ -44,7 +44,7 @@ void main() {
     expect(await db.select(db.bankEvents).get(), hasLength(2));
   });
 
-  test("a bank's app push and its SMS for the same payment count once", () async {
+  test('only bank apps are read: an SMS copy of the same payment is ignored, the app alert counts once', () async {
     final push = p.RawNotification(
       package: 'team.opay.pay',
       title: 'Incoming Transfer Successful',
@@ -59,6 +59,8 @@ void main() {
     );
     await ingest(db, [push, sms]);
     expect(await db.select(db.bankEvents).get(), hasLength(1));
-    expect(await db.select(db.rawNotifications).get(), hasLength(2)); // both kept in the on-phone log
+    // the Messages app is never read: its copy isn't even kept in the on-phone log
+    final raw = await db.select(db.rawNotifications).get();
+    expect(raw.map((r) => r.package), ['team.opay.pay']);
   });
 }

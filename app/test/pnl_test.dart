@@ -79,6 +79,32 @@ void main() {
     expect(p.netKobo, 1850000 + 150000 - 2415000); // −₦4,150
   });
 
+  test('this month runs from the 1st to the 1st of next month; December rolls into January', () {
+    expect(startOfMonth(fri), DateTime(2026, 11, 1));
+    expect(startOfNextMonth(fri), DateTime(2026, 12, 1));
+    expect(startOfNextMonth(DateTime(2026, 12, 31, 23)), DateTime(2027, 1, 1));
+    final monthOrders = [
+      order(1, 'paid', DateTime(2026, 11, 1, 0, 5)), // first minutes of the month: counts
+      order(2, 'paid', DateTime(2026, 11, 30, 23, 50)), // last minutes: counts
+      order(3, 'paid', DateTime(2026, 10, 31, 23, 59)), // last month: doesn't
+    ];
+    final monthItems = [
+      item(1, 10, 1, 2500000, 1750000),
+      item(2, 10, 1, 2500000, 1750000),
+      item(3, 10, 1, 2500000, 1750000),
+    ];
+    final p = computePnl(
+      from: startOfMonth(fri),
+      to: startOfNextMonth(fri),
+      orders: monthOrders,
+      items: monthItems,
+      events: const [],
+      expenseByEvent: const {},
+    );
+    expect(p.salesCount, 2);
+    expect(p.netKobo, 2 * (2500000 - 1750000));
+  });
+
   test('this week starts Monday and leaves out last Sunday', () {
     expect(startOfWeek(fri), DateTime(2026, 11, 23));
     expect(startOfWeek(DateTime(2026, 11, 23, 0, 0)), DateTime(2026, 11, 23));

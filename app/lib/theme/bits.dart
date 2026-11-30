@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/motion.dart';
 
 // ─── Counter → RollingMoney ──────────────────────────────────────────────────────────────────────────────
@@ -265,9 +266,12 @@ class _RevealItemState extends State<RevealItem> with SingleTickerProviderStateM
 // ─── Stepper → EriStepper ────────────────────────────────────────────────────────────────────────────────
 
 class EriStep {
-  const EriStep({required this.title, required this.body});
+  const EriStep({required this.title, required this.body, this.canContinue = true});
   final String title;
   final Widget body;
+
+  /// False holds the vendor on this step (e.g. until they've picked a bank app).
+  final bool canContinue;
 }
 
 /// Numbered steps: the connector fills as you advance, content slides in from the side you're heading to,
@@ -352,9 +356,7 @@ class _EriStepperState extends State<EriStepper> {
         if (last)
           widget.finish
         else
-          PressScale(
-            child: FilledButton(onPressed: () => _go(_i + 1), child: const Text('Continue')),
-          ),
+          EriButton(label: 'Continue', expand: true, onPressed: step.canContinue ? () => _go(_i + 1) : null),
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -362,9 +364,15 @@ class _EriStepperState extends State<EriStepper> {
             AnimatedOpacity(
               opacity: _i > 0 ? 1 : 0,
               duration: reduce ? Duration.zero : EriDurations.swap,
-              child: TextButton(onPressed: _i > 0 ? () => _go(_i - 1) : null, child: const Text('Back')),
+              child: EriButton(
+                label: 'Back',
+                kind: EriButtonKind.ghost,
+                small: true,
+                onPressed: _i > 0 ? () => _go(_i - 1) : null,
+              ),
             ),
-            if (widget.onSkip != null) TextButton(onPressed: widget.onSkip, child: const Text('Not now')),
+            if (widget.onSkip != null)
+              EriButton(label: 'Not now', kind: EriButtonKind.ghost, small: true, onPressed: widget.onSkip),
           ],
         ),
       ],

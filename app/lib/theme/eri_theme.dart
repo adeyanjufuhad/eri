@@ -10,6 +10,7 @@ abstract final class EriColors {
   static const mutedForeground = Color(0xFF5F636C);
   static const border = Color(0xFFD2D6DD);
   static const primary = Color(0xFF3B5BFF);
+
   /// Deep navy (30 Nov, Fuhad): the money-in tile and the tab bar's thumb.
   static const navy = Color(0xFF132334);
   static const primaryBright = Color(0xFF0015EC);

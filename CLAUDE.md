@@ -9,7 +9,7 @@ Eri (from Yoruba *ẹ̀rí*, "proof / evidence / witness") is an Android app for
 1. **Reads bank credit/debit alerts** on the vendor's own phone (Android NotificationListenerService), only from the bank apps the vendor picks in Settings. No other app is read (no chat apps, no SMS).
 2. **Logs sales automatically**: matches each credit to an order or product (order code → expected payment → narration → amount combination → one-tap confirm), reduces stock, records profit.
 3. **Catches fake payments**: checks shared receipt screenshots against real credits. (WhatsApp/Instagram "I've paid" claim watching was removed on 30 Nov 2026 at Fuhad's request: Eri never reads chat apps.)
-4. **Keeps the books**: daily/weekly P&L from real money, with debit alerts classified as expenses.
+4. **Keeps the books**: daily/weekly/monthly P&L from real money, with debit alerts classified as expenses.
 5. **Canary network**: fingerprints of caught fakes (hashes only) warn other Eri vendors.
 
 Tagline: **Proof, not screenshots.**

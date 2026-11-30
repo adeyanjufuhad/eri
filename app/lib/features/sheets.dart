@@ -8,6 +8,7 @@ import 'package:eri/matching/expenses.dart';
 import 'package:eri/parsing/bank_alert.dart' show banks;
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -75,16 +76,13 @@ class ExpenseSheet extends ConsumerWidget {
         runSpacing: 8,
         children: [
           for (final c in ExpenseCategory.values)
-            PressScale(
-              child: ChoiceChip(
-                label: Text(c.label),
-                selected: c == current,
-                shape: const StadiumBorder(),
-                onSelected: (_) {
-                  ref.read(salesProvider).setExpenseCategory(e.id, c);
-                  Navigator.pop(context);
-                },
-              ),
+            EriChip(
+              label: c.label,
+              selected: c == current,
+              onTap: () {
+                ref.read(salesProvider).setExpenseCategory(e.id, c);
+                Navigator.pop(context);
+              },
             ),
         ],
       ),
@@ -124,9 +122,11 @@ class WarnVendorsButton extends ConsumerWidget {
   final String? imageHash;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TextButton.icon(
-    icon: const Icon(Icons.campaign_outlined, size: 18),
-    label: const Text('Warn other vendors'),
+  Widget build(BuildContext context, WidgetRef ref) => EriButton(
+    label: 'Warn other vendors',
+    icon: Icons.campaign_outlined,
+    kind: EriButtonKind.secondary,
+    small: true,
     onPressed: () async {
       String msg;
       try {

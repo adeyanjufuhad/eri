@@ -19,8 +19,11 @@ import 'package:eri/theme/eri_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final granted = await NotificationBridge().isPermissionGranted();
-  runApp(ProviderScope(child: EriApp(startAt: granted ? '/' : '/welcome')));
+  final bridge = NotificationBridge();
+  final granted = await bridge.isPermissionGranted();
+  // a new user (or one who hasn't picked a bank app yet) starts with onboarding, which asks which banks they use
+  final banks = await bridge.bankApps();
+  runApp(ProviderScope(child: EriApp(startAt: granted && banks.isNotEmpty ? '/' : '/welcome')));
 }
 
 class EriApp extends ConsumerStatefulWidget {

@@ -70,17 +70,15 @@ class BentoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_Bento>();
     final r = BorderRadius.circular(EriRadius.lg);
-    Widget tile = Material(
-      color: color,
-      borderRadius: r,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
+    Widget tile = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(color: color, borderRadius: r),
         child: Padding(padding: padding, child: child),
       ),
     );
+    if (onTap != null) tile = PressScale(child: Semantics(button: true, child: tile));
     if (scope != null) {
       final glow = dark ? Colors.white : scope.glow;
       tile = ValueListenableBuilder<Offset?>(

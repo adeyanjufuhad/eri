@@ -6,14 +6,31 @@ import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _date(DateTime d) => '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
 
-/// Daily / weekly P&L from real money (PLAN.md Day 5): sales, cost of goods, delivery, expenses, net.
+enum _Period { day, week, month }
+
+/// Daily / weekly / monthly P&L from real money (PLAN.md Day 5): sales, cost of goods, delivery, expenses, net.
 /// The numbers are functional data, so nothing here animates except the period crossfade.
 class BooksScreen extends ConsumerStatefulWidget {
   const BooksScreen({super.key, this.now});
@@ -26,39 +43,48 @@ class BooksScreen extends ConsumerStatefulWidget {
 }
 
 class _BooksScreenState extends ConsumerState<BooksScreen> {
-  bool week = false;
+  _Period period = _Period.day;
 
   @override
   Widget build(BuildContext context) {
     final src = ref.watch(pnlSourceProvider);
     final now = widget.now ?? DateTime.now();
-    final from = week ? startOfWeek(now) : startOfDay(now);
+    final week = period == _Period.week;
+    final (from, to) = switch (period) {
+      _Period.day => (startOfDay(now), startOfDay(now).add(const Duration(days: 1))),
+      _Period.week => (startOfWeek(now), startOfWeek(now).add(const Duration(days: 7))),
+      _Period.month => (startOfMonth(now), startOfNextMonth(now)),
+    };
     final p = computePnl(
       from: from,
-      to: from.add(Duration(days: week ? 7 : 1)),
+      to: to,
       orders: src.orders,
       items: src.items,
       events: src.events,
       expenseByEvent: src.cats,
     );
     final v = Theme.of(context).extension<EriVerdicts>()!;
-    final period = week ? '${_date(from)} – ${_date(from.add(const Duration(days: 6)))}' : _date(from);
+    final label = switch (period) {
+      _Period.day => _date(from),
+      _Period.week => '${_date(from)} – ${_date(from.add(const Duration(days: 6)))}',
+      _Period.month => '${_monthNames[from.month - 1]} ${from.year}',
+    };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: const EriTopBar(title: 'Books'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           // React Bits Rubber Segment: tap, drag or flick the thumb (lib/theme/micro.dart)
-          RubberSegment<bool>(
-            segments: const [(false, 'Today'), (true, 'This week')],
-            value: week,
-            onChanged: (w) => setState(() => week = w),
+          RubberSegment<_Period>(
+            segments: const [(_Period.day, 'Today'), (_Period.week, 'This week'), (_Period.month, 'This month')],
+            value: period,
+            onChanged: (v) => setState(() => period = v),
           ),
           const SizedBox(height: 16),
           Swap(
             child: Column(
-              key: ValueKey(week),
+              key: ValueKey(period),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Magic Bento (React Bits): headline, two small facts, then the statement
@@ -71,7 +97,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Net profit · $period',
+                              'Net profit · $label',
                               style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
                             ),
                             const SizedBox(height: 6),
@@ -119,12 +145,12 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
                           children: [
                             _Line('Sales', p.salesKobo),
                             _Line('Cost of goods', -p.cogsKobo),
-                            const Divider(height: 20),
+                            const EriDivider(space: 20),
                             _Line('Gross profit', p.grossProfitKobo, bold: true),
                             if (p.deliveryKobo > 0) _Line('Delivery fees collected', p.deliveryKobo),
                             _Line('Expenses', -p.expensesKobo),
                             for (final e in p.expenses.entries) _Line(e.key.label, -e.value, indent: true),
-                            const Divider(height: 20),
+                            const EriDivider(space: 20),
                             _Line('Net', p.netKobo, bold: true, color: p.netKobo < 0 ? v.notReceived : v.landed),
                           ],
                         ),

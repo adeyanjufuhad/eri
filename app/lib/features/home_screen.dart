@@ -13,6 +13,7 @@ import 'package:eri/theme/eri_theme.dart';
 import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/bits.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -230,14 +231,12 @@ class HomeScreen extends ConsumerWidget {
                 ),
               )
             else
-              Material(
-                color: EriColors.card,
-                borderRadius: BorderRadius.circular(EriRadius.lg),
-                clipBehavior: Clip.antiAlias, // tap ripples show on the card, inside its rounded corners
+              EriCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
                     for (final (i, e) in events.take(30).indexed) ...[
-                      if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                      if (i > 0) const EriDivider(indent: 16),
                       EnterOnce(
                         key: ValueKey('event-${e.id}'),
                         animate: justNow(e.occurredAt),
@@ -266,20 +265,15 @@ class HomeScreen extends ConsumerWidget {
 }
 
 Future<void> _reopen(BuildContext context, WidgetRef ref, BankEvent e) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Change what this was?'),
-      content: Text(
+  final ok = await showEriConfirm(
+    context,
+    title: 'Change what this was?',
+    body:
         '${naira(e.amountKobo)} from ${e.counterparty ?? 'this sender'} goes back to “Needs you”. If it was logged as a sale, the stock goes back too.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Change it')),
-      ],
-    ),
+    confirm: 'Change it',
+    cancel: 'Keep',
   );
-  if (ok == true) await ref.read(salesProvider).undo(e.id);
+  if (ok) await ref.read(salesProvider).undo(e.id);
 }
 
 /// A credit Eri couldn't place on its own: its best guesses as one-tap chips, plus pick / not a sale / ignore.
@@ -293,7 +287,6 @@ class NeedsYouCard extends ConsumerWidget {
     final products = {for (final p in ref.watch(productsProvider).value ?? const <Product>[]) p.id: p};
     final orders = {for (final o in ref.watch(ordersProvider).value ?? const <Order>[]) o.id: o};
     final out = ref.watch(suggestionsProvider(e.id)).value;
-    final note = e.narration == null ? '' : ' · “${e.narration}”';
 
     // every choice can be taken back: a mis-tap must never cost a vendor a sale or stock
     Future<void> act(Future<void> Function() f, String done) async {
@@ -321,7 +314,7 @@ class NeedsYouCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${e.counterparty ?? 'Unknown sender'}$note',
+                  e.counterparty ?? 'Unknown sender',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -331,7 +324,9 @@ class NeedsYouCard extends ConsumerWidget {
               Text('+${naira(e.amountKobo)}', style: display(18, color: EriColors.landed)),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 6),
+          BuyerNote(e.narration, maxLines: 3),
+          const SizedBox(height: 4),
           Text(
             '${e.bank} · ${clock(e.occurredAt)} · What was this for?',
             style: const TextStyle(color: EriColors.mutedForeground, fontSize: 13),
@@ -342,40 +337,35 @@ class NeedsYouCard extends ConsumerWidget {
             runSpacing: 8,
             children: [
               for (final p in (out?.proposals ?? const <Proposal>[]).take(3))
-                PressScale(
-                  child: ActionChip(
-                    label: Text(labelOf(p)),
-                    avatar: const Icon(Icons.check, size: 16),
-                    shape: const StadiumBorder(),
-                    backgroundColor: EriColors.primary.withValues(alpha: 0.08),
-                    side: BorderSide.none,
-                    onPressed: () => act(() => sales.apply(e, p, byUser: true), 'Logged: ${labelOf(p)}'),
-                  ),
+                EriChip(
+                  label: labelOf(p),
+                  icon: Icons.check_rounded,
+                  onTap: () => act(() => sales.apply(e, p, byUser: true), 'Logged: ${labelOf(p)}'),
                 ),
-              PressScale(
-                child: ActionChip(
-                  label: const Text('Pick products…'),
-                  shape: const StadiumBorder(),
-                  side: const BorderSide(color: EriColors.border),
-                  onPressed: products.isEmpty
-                      ? () => context.go('/products')
-                      : () => showEriSheet<void>(context, (_) => _PickProducts(e, products.values.toList())),
-                ),
+              EriChip(
+                label: 'Pick products…',
+                onTap: products.isEmpty
+                    ? () => context.go('/products')
+                    : () => showEriSheet<void>(context, (_) => _PickProducts(e, products.values.toList())),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Row(
             children: [
-              TextButton(
+              EriButton(
+                label: 'Not a sale',
+                kind: EriButtonKind.ghost,
+                small: true,
                 onPressed: () => act(() => sales.notSale(e), 'Marked as not a sale'),
-                child: const Text('Not a sale'),
               ),
               if (e.counterparty != null)
                 Flexible(
-                  child: TextButton(
+                  child: EriButton(
+                    label: 'Always ignore ${e.counterparty}',
+                    kind: EriButtonKind.ghost,
+                    small: true,
                     onPressed: () => act(() => sales.ignoreSender(e), 'Ignoring ${e.counterparty} from now on'),
-                    child: Text('Always ignore ${e.counterparty}', overflow: TextOverflow.ellipsis),
                   ),
                 ),
             ],
@@ -405,7 +395,7 @@ class _PickProductsState extends ConsumerState<_PickProducts> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('What did ${widget.e.counterparty ?? 'they'} buy?', style: display(22)),
+        SheetHeader('What did ${widget.e.counterparty ?? 'they'} buy?'),
         const SizedBox(height: 4),
         Text(
           '${naira(widget.e.amountKobo)} landed. Picked: ${naira(total)}${diff == 0
@@ -421,45 +411,31 @@ class _PickProductsState extends ConsumerState<_PickProducts> {
           child: Column(
             children: [
               for (final p in widget.products)
-                ListTile(
-                  title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                EriRow(
+                  title: Text(p.name),
                   subtitle: Text('${naira(p.sellPriceKobo)} · ${p.qtyOnHand} left'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: (qty[p.id] ?? 0) == 0 ? null : () => setState(() => qty[p.id] = qty[p.id]! - 1),
-                        icon: const Icon(Icons.remove_circle_outline),
-                      ),
-                      Text(
-                        '${qty[p.id] ?? 0}',
-                        style: const TextStyle(fontFeatures: tabular, fontWeight: FontWeight.w600),
-                      ),
-                      IconButton(
-                        onPressed: () => setState(() => qty[p.id] = (qty[p.id] ?? 0) + 1),
-                        icon: const Icon(Icons.add_circle_outline),
-                      ),
-                    ],
+                  trailing: QtyStepper(
+                    name: p.name,
+                    value: qty[p.id] ?? 0,
+                    onChanged: (v) => setState(() => qty[p.id] = v),
                   ),
                 ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        PressScale(
-          enabled: qty.values.any((q) => q > 0),
-          child: FilledButton(
-            onPressed: qty.values.every((q) => q == 0)
-                ? null
-                : () {
-                    ref.read(salesProvider).confirmManual(widget.e, [
-                      for (final MapEntry(:key, :value) in qty.entries)
-                        if (value > 0) SaleLine(key, value),
-                    ]);
-                    Navigator.pop(context);
-                  },
-            child: const Text('Log this sale'),
-          ),
+        EriButton(
+          label: 'Log this sale',
+          expand: true,
+          onPressed: qty.values.every((q) => q == 0)
+              ? null
+              : () {
+                  ref.read(salesProvider).confirmManual(widget.e, [
+                    for (final MapEntry(:key, :value) in qty.entries)
+                      if (value > 0) SaleLine(key, value),
+                  ]);
+                  Navigator.pop(context);
+                },
         ),
       ],
     );
@@ -476,25 +452,22 @@ class EventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final credit = e.direction == 'credit';
     final v = Theme.of(context).extension<EriVerdicts>()!;
-    final who = [e.counterparty, if (e.narration != null) '“${e.narration}”'].whereType<String>().join(' · ');
     final status = label?.text ?? (credit ? 'Needs you' : null);
-    return ListTile(
+    return EriRow(
+      onTap: onReopen,
       leading: Container(
         width: 10,
         height: 10,
         decoration: BoxDecoration(shape: BoxShape.circle, color: credit ? v.landed : EriColors.mutedForeground),
       ),
-      minLeadingWidth: 10,
-      title: Text(
-        who.isEmpty ? (credit ? 'Credit' : 'Debit') : who,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
+      title: Text(e.counterparty ?? (credit ? 'Credit' : 'Debit'), maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${e.bank} · ${clock(e.occurredAt)}', style: const TextStyle(color: EriColors.mutedForeground)),
+          // what the buyer wrote on the transfer, on every alert
+          BuyerNote(e.narration),
+          const SizedBox(height: 2),
+          Text('${e.bank} · ${clock(e.occurredAt)}'),
           // "Needs you" → "Sold: …" crossfades in place: the state change is the news
           if (status != null)
             Swap(
@@ -509,8 +482,6 @@ class EventTile extends StatelessWidget {
             ),
         ],
       ),
-      isThreeLine: status != null,
-      onTap: onReopen,
       trailing: Text(
         '${credit ? '+' : '−'}${naira(e.amountKobo)}',
         style: TextStyle(
@@ -530,25 +501,28 @@ class _Banner extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: EriColors.primary,
-    borderRadius: BorderRadius.circular(EriRadius.md),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(EriRadius.md),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: PressScale(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: EriColors.navy, borderRadius: BorderRadius.circular(EriRadius.md)),
+          child: Row(
+            children: [
+              Icon(icon, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  text,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+                ),
               ),
-            ),
-          ],
+              const Icon(Icons.chevron_right_rounded, color: Colors.white),
+            ],
+          ),
         ),
       ),
     ),
@@ -562,20 +536,7 @@ class _RoundIcon extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: PressScale(
-      child: Material(
-        color: EriColors.card,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(11), child: Icon(icon, size: 20)),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => EriIconButton(icon: icon, label: tooltip, onPressed: onTap);
 }
 
 class _QuickAction extends StatelessWidget {

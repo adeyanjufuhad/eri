@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/core/time.dart';
@@ -7,6 +8,8 @@ import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/matcher.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/micro.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/bits.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -57,7 +60,12 @@ class OrdersScreen extends ConsumerWidget {
                 Pill(label, color: color.withValues(alpha: 0.12), textColor: color),
                 const Spacer(),
                 if (o.status == 'awaiting_payment')
-                  TextButton(onPressed: () => ref.read(salesProvider).cancelOrder(o.id), child: const Text('Cancel')),
+                  EriButton(
+                    label: 'Cancel',
+                    kind: EriButtonKind.danger,
+                    small: true,
+                    onPressed: () => ref.read(salesProvider).cancelOrder(o.id),
+                  ),
               ],
             ),
           ],
@@ -69,17 +77,14 @@ class OrdersScreen extends ConsumerWidget {
     Widget tile(Order o) => RevealItem(index: n++, child: card(o));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Orders')),
+      appBar: const EriTopBar(title: 'Orders'),
       // lifted by the glass bar's height (the tab Scaffold extends content under the bar)
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: PressScale(
-          enabled: products.isNotEmpty,
-          child: FloatingActionButton.extended(
-            onPressed: products.isEmpty ? null : () => showEriSheet<void>(context, (_) => const NewOrderForm()),
-            icon: const Icon(Icons.add),
-            label: const Text('New order'),
-          ),
+        child: EriButton(
+          label: 'New order',
+          icon: Icons.add_rounded,
+          onPressed: products.isEmpty ? null : () => showEriSheet<void>(context, (_) => const NewOrderForm()),
         ),
       ),
       body: RevealScope(
@@ -130,7 +135,7 @@ class _NewOrderFormState extends ConsumerState<NewOrderForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('New order', style: display(22)),
+        const SheetHeader('New order'),
         const SizedBox(height: 16),
         TextField(
           controller: customer,
@@ -143,25 +148,13 @@ class _NewOrderFormState extends ConsumerState<NewOrderForm> {
           child: Column(
             children: [
               for (final p in products)
-                ListTile(
-                  title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                EriRow(
+                  title: Text(p.name),
                   subtitle: Text(naira(p.sellPriceKobo)),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: (qty[p.id] ?? 0) == 0 ? null : () => setState(() => qty[p.id] = qty[p.id]! - 1),
-                        icon: const Icon(Icons.remove_circle_outline),
-                      ),
-                      Text(
-                        '${qty[p.id] ?? 0}',
-                        style: const TextStyle(fontFeatures: tabular, fontWeight: FontWeight.w600),
-                      ),
-                      IconButton(
-                        onPressed: () => setState(() => qty[p.id] = (qty[p.id] ?? 0) + 1),
-                        icon: const Icon(Icons.add_circle_outline),
-                      ),
-                    ],
+                  trailing: QtyStepper(
+                    name: p.name,
+                    value: qty[p.id] ?? 0,
+                    onChanged: (v) => setState(() => qty[p.id] = v),
                   ),
                 ),
             ],
@@ -175,31 +168,31 @@ class _NewOrderFormState extends ConsumerState<NewOrderForm> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 16),
-        PressScale(
-          enabled: qty.values.any((q) => q > 0),
-          child: FilledButton(
-            onPressed: qty.values.every((q) => q == 0)
-                ? null
-                : () async {
-                    final o = await ref
-                        .read(salesProvider)
-                        .createOrder(
-                          customer: customer.text,
-                          lines: [
-                            for (final MapEntry(:key, :value) in qty.entries)
-                              if (value > 0) SaleLine(key, value),
-                          ],
-                          deliveryFeeKobo: parseKobo(fee.text) ?? 0,
-                        );
-                    setState(() => created = o);
-                  },
-            child: Text('Create order · ${naira(total)}'),
-          ),
+        EriButton(
+          label: 'Create order · ${naira(total)}',
+          expand: true,
+          onPressed: qty.values.every((q) => q == 0)
+              ? null
+              : () async {
+                  final o = await ref
+                      .read(salesProvider)
+                      .createOrder(
+                        customer: customer.text,
+                        lines: [
+                          for (final MapEntry(:key, :value) in qty.entries)
+                            if (value > 0) SaleLine(key, value),
+                        ],
+                        deliveryFeeKobo: parseKobo(fee.text) ?? 0,
+                      );
+                  setState(() => created = o);
+                },
         ),
       ],
     );
   }
 }
+
+String _message(Order o) => 'Please pay ${naira(o.expectedAmountKobo ?? 0)} and put ${o.code} in the transfer note.';
 
 class _Created extends StatelessWidget {
   const _Created(this.o);
@@ -217,9 +210,18 @@ class _Created extends StatelessWidget {
           children: [
             const Text('Send this to the buyer', style: TextStyle(color: EriColors.mutedForeground, fontSize: 13)),
             const SizedBox(height: 8),
-            SelectableText(
-              'Please pay ${naira(o.expectedAmountKobo ?? 0)} and put ${o.code} in the transfer note.',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4),
+            SelectableText(_message(o), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4)),
+            const SizedBox(height: 12),
+            // one tap to paste into WhatsApp/Instagram, instead of long-press-select
+            EriButton(
+              label: 'Copy message',
+              icon: Icons.copy_rounded,
+              kind: EriButtonKind.secondary,
+              small: true,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: _message(o)));
+                if (context.mounted) showEriToast(context, 'Copied. Paste it in your chat with the buyer.');
+              },
             ),
           ],
         ),
@@ -230,9 +232,7 @@ class _Created extends StatelessWidget {
         style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
       ),
       const SizedBox(height: 16),
-      PressScale(
-        child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-      ),
+      EriButton(label: 'Done', expand: true, onPressed: () => Navigator.pop(context)),
     ],
   );
 }

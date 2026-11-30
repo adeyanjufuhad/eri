@@ -18,9 +18,9 @@ String rawHash(p.RawNotification n) =>
 /// Debits become expenses. Returns how many new bank events were added.
 Future<int> ingest(EriDb db, Iterable<p.RawNotification> items, {Sales? sales}) async {
   final added = <int>[];
-  // Eri never reads chat apps (30 Nov). The listener only forwards the vendor's bank apps, but a queue written by
-  // an older version may still hold chat previews: drop them so chat text never reaches the alert log.
-  final alerts = items.where((n) => !_chatApps.contains(n.package));
+  // Bank apps only (30 Nov): no Messages/SMS, no chat apps, nothing else. The listener already forwards just the
+  // bank apps the vendor ticked; this is the backstop for anything else (e.g. a queue written by an older version).
+  final alerts = items.where((n) => _isBankApp(n.package));
   await db.transaction(() async {
     for (final n in alerts) {
       final hash = rawHash(n);
@@ -40,7 +40,6 @@ Future<int> ingest(EriDb db, Iterable<p.RawNotification> items, {Sales? sales}) 
             mode: InsertMode.insertOrIgnore,
           );
       if (inserted == null || alert == null) continue; // a repeat, or not a payment
-      if (await _sameMoneyOtherChannel(db, n, alert)) continue;
       final ev = await db
           .into(db.bankEvents)
           .insertReturningOrNull(
@@ -68,30 +67,5 @@ Future<int> ingest(EriDb db, Iterable<p.RawNotification> items, {Sales? sales}) 
   return added.length;
 }
 
-const _chatApps = {'com.whatsapp', 'com.whatsapp.w4b', 'com.instagram.android'};
-
 final _bankApps = {for (final b in p.banks) ...b.packages};
 bool _isBankApp(String package) => _bankApps.contains(package);
-
-/// Many banks send the same payment twice: a push from their app and an SMS (seen on a real phone, 27 Nov: OPay's
-/// app alert, then "OPayInfo … Amt:NGN100.00" by SMS 13 s later). Same bank, direction and amount within 2 minutes
-/// on the OTHER channel is the same money, so it counts once. Same-channel repeats still count: those are real.
-/// shortcut: two genuine identical payments arriving on different channels within 2 minutes would merge; rare, and
-/// the vendor still sees the raw alert in the log.
-Future<bool> _sameMoneyOtherChannel(EriDb db, p.RawNotification n, p.BankAlert alert) async {
-  const window = Duration(minutes: 2);
-  final near =
-      await (db.select(db.bankEvents)..where(
-            (e) =>
-                e.bank.equals(alert.bank) &
-                e.direction.equals(alert.direction.name) &
-                e.amountKobo.equals(alert.amountKobo) &
-                e.occurredAt.isBetweenValues(alert.occurredAt.subtract(window), alert.occurredAt.add(window)),
-          ))
-          .get();
-  for (final e in near) {
-    final raw = await (db.select(db.rawNotifications)..where((r) => r.rawHash.equals(e.rawHash))).getSingleOrNull();
-    if (raw != null && _isBankApp(raw.package) != _isBankApp(n.package)) return true;
-  }
-  return false;
-}

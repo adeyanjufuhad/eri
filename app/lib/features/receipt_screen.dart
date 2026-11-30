@@ -11,6 +11,7 @@ import 'package:eri/providers.dart';
 import 'package:eri/receipts/receipt.dart';
 import 'package:eri/receipts/receipt_service.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
@@ -84,7 +85,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Check a receipt')),
+      appBar: const EriTopBar(title: 'Check a receipt'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
@@ -93,13 +94,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
             style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
           ),
           const SizedBox(height: 16),
-          PressScale(
-            enabled: ocrAvailable && !busy,
-            child: FilledButton.icon(
-              onPressed: ocrAvailable && !busy ? _pick : null,
-              icon: const Icon(Icons.image_outlined),
-              label: const Text('Choose a screenshot'),
-            ),
+          EriButton(
+            label: 'Choose a screenshot',
+            icon: Icons.image_outlined,
+            expand: true,
+            onPressed: ocrAvailable && !busy ? _pick : null,
           ),
           if (!ocrAvailable)
             const Padding(
@@ -114,16 +113,22 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: EriButton(
+                    label: 'Sample: real',
+                    kind: EriButtonKind.secondary,
+                    small: true,
+                    expand: true,
                     onPressed: busy ? null : () => _sample(edited: false),
-                    child: const Text('Sample: real'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: OutlinedButton(
+                  child: EriButton(
+                    label: 'Sample: edited',
+                    kind: EriButtonKind.secondary,
+                    small: true,
+                    expand: true,
                     onPressed: busy ? null : () => _sample(edited: true),
-                    child: const Text('Sample: edited'),
                   ),
                 ),
               ],
@@ -226,7 +231,7 @@ class _VerdictCard extends StatelessWidget {
               child: WarnVendorsButton(sender: f.sender, imageHash: r.imageHash),
             ),
           if (rows.isNotEmpty) ...[
-            const Divider(height: 24),
+            const EriDivider(space: 24),
             const Text('Read from the screenshot', style: TextStyle(color: EriColors.mutedForeground, fontSize: 13)),
             const SizedBox(height: 6),
             for (final (k, val) in rows)

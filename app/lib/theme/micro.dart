@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/kit.dart';
 import 'package:eri/theme/motion.dart';
 
 // Micro-interactions, 30 Nov 2026. Recipes from React Bits "micro" (reactbits.dev/c/micro: Rubber Segment,
@@ -340,8 +341,8 @@ class SquishSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      borderRadius: BorderRadius.circular(EriRadius.sm),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onChanged == null
           ? null
           : () {
@@ -527,16 +528,15 @@ class _EriToastState extends State<_EriToast> with TickerProviderStateMixin {
                             ),
                           ),
                           if (widget.onUndo != null)
-                            PressScale(
-                              child: TextButton(
-                                style: TextButton.styleFrom(foregroundColor: const Color(0xFF9DB0FF)),
-                                onPressed: () {
-                                  HapticFeedback.mediumImpact();
-                                  widget.onUndo!();
-                                  _leave();
-                                },
-                                child: const Text('Undo', style: TextStyle(fontWeight: FontWeight.w700)),
-                              ),
+                            EriButton(
+                              label: 'Undo',
+                              kind: EriButtonKind.ghost,
+                              small: true,
+                              foreground: const Color(0xFF9DB0FF), // light blue on the dark toast
+                              onPressed: () {
+                                widget.onUndo!();
+                                _leave();
+                              },
                             ),
                         ],
                       ),
