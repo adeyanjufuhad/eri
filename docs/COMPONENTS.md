@@ -49,12 +49,14 @@ Copied unchanged into `web/components/reactbits/`, each with a header naming its
 | Scroll Reveal | React Bits | https://reactbits.dev/r/ScrollReveal-TS-TW.json | MIT + Commons Clause | 2 Word reveal (section is no longer pinned) | used |
 | Count Up | React Bits | https://reactbits.dev/r/CountUp-TS-TW.json | MIT + Commons Clause | 3 Alert lands: profit ₦12,000 → ₦19,500 (`count`), stock 4 → 3 (`roll`) | used |
 | Text Type | React Bits | https://reactbits.dev/r/TextType-TS-TW.json | MIT + Commons Clause | 4 The fake: verdict reasons type out | used |
+| Spotlight Card | React Bits | https://reactbits.dev/r/SpotlightCard-TS-TW.json | MIT + Commons Clause | 2 The problem: the three pain cards (light theme, Eri blue glow that follows the pointer and keyboard focus; added 30 Nov, same component the app ports) | used |
 | Stacked bars | Bencho (free) | https://github.com/cabralorenzo/bencho/tree/main/blocks/stacked-bars | MIT | 6 Books: 7-day P&L (profit + cost + expenses per day, fakes caught under the baseline), Day/Week switch, hover breakdown. Adapted: Eri data and labels, sharp corners, Eri colours, no bar on zero-fake days. Lives in `web/components/bencho/`. | used |
 
 Checked and not used:
 - World Map (Aceternity) and Dot Grid (React Bits): §7 needs Nigeria alone, not a crop of a world map, so the map is drawn in-house: a simplified border filled with a square dot grid (`web/components/canary.tsx`).
 - Container Scroll Animation (Aceternity): would replace the hand-holding-phone hero. Ask Fuhad before swapping.
 - Scanner (React Bits): a full-screen WebGL shader background, not a scan line across a card. §4 keeps its CSS scan line.
+- Glass Surface (React Bits) on the site: 38 KB with a WebGL renderer, too heavy for a still phone mock-up. The hero phone's tab bar (a still of the app's liquid-glass slider) uses the site's CSS `.glass` instead. The app keeps its Flutter port.
 - Toast stack (Bencho, MIT, free): toast text is hard-coded and it fans out on hover; doesn't fit the single alert in §3.
 - Rolling counter (Bencho, MIT, free): a +/- number input, not a display. Count Up's roll mode covers §3.
 

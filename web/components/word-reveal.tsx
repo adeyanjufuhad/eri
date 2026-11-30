@@ -1,6 +1,7 @@
 "use client";
 
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { SectionTag } from "@/components/stage-frame";
 
 const lines: { text: string; accent?: boolean }[] = [
@@ -32,7 +33,8 @@ const pains = [
 ];
 
 // §2 The problem: React Bits Scroll Reveal lights the words as they scroll past (scrubbed), then the three
-// pains sit in plain cards, each pointing at the step that fixes it.
+// pains sit in React Bits Spotlight Cards (a blue glow follows the pointer, and keyboard focus on the link),
+// each pointing at the step that fixes it.
 export function WordReveal() {
   return (
     <section id="how" className="relative px-5 py-[22vh] sm:px-8" aria-labelledby="problem-title">
@@ -58,7 +60,15 @@ export function WordReveal() {
 
         <ul className="mt-20 grid gap-4 sm:mt-28 md:grid-cols-3 md:gap-5">
           {pains.map((p, i) => (
-            <li key={p.title} className="flex flex-col rounded-3xl bg-card p-6 shadow-soft sm:p-7">
+            <li key={p.title} className="flex">
+              <SpotlightCard
+                theme="light"
+                spotlightColor="#3b5bff"
+                intensity={0.55}
+                spotlightSize={280}
+                borderGlow={0.9}
+                className="flex flex-1 flex-col !p-6 sm:!p-7"
+              >
               <span className="grid size-9 place-items-center rounded-full bg-not-received/10 text-sm font-semibold text-not-received tabular">
                 {i + 1}
               </span>
@@ -70,6 +80,7 @@ export function WordReveal() {
               >
                 {p.fix} <span aria-hidden>→</span>
               </a>
+              </SpotlightCard>
             </li>
           ))}
         </ul>
