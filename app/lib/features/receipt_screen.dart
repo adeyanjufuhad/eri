@@ -11,6 +11,7 @@ import 'package:eri/providers.dart';
 import 'package:eri/receipts/receipt.dart';
 import 'package:eri/receipts/receipt_service.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
 /// "Is this screenshot real?" The vendor picks (or shares in) a receipt; Eri reads it on the phone and
@@ -129,9 +130,18 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          if (busy)
-            const Center(
-              child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
+          // one mark from "checking" to the verdict: the spinning arc closes into a ring and draws ✓ / ✕
+          // (React Bits Status Mark, lib/theme/micro.dart); the haptic lands with it
+          if (busy || result != null)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: StatusMark(
+                  state: busy || result == null ? MarkState.working : _markOf(result!.verdict.verdict),
+                  color: busy || result == null ? EriColors.primary : _colorOf(context, result!.verdict.verdict),
+                  size: 56,
+                ),
+              ),
             ),
           if (error != null) EriCard(child: Text(error!)),
           // the verdict is the moment: it rises in once, the reasons follow
@@ -142,6 +152,21 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   }
 }
 
+MarkState _markOf(Verdict v) => switch (v) {
+  Verdict.landed => MarkState.good,
+  Verdict.notReceived || Verdict.mismatch => MarkState.bad,
+  Verdict.unreadable => MarkState.unsure,
+};
+
+Color _colorOf(BuildContext context, Verdict verdict) {
+  final v = Theme.of(context).extension<EriVerdicts>()!;
+  return switch (verdict) {
+    Verdict.landed => v.landed,
+    Verdict.notReceived || Verdict.mismatch => v.notReceived,
+    Verdict.unreadable => v.suspicious,
+  };
+}
+
 class _VerdictCard extends StatelessWidget {
   const _VerdictCard(this.r);
   final ReceiptResult r;
@@ -149,11 +174,11 @@ class _VerdictCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = Theme.of(context).extension<EriVerdicts>()!;
-    final (label, color, icon) = switch (r.verdict.verdict) {
-      Verdict.landed => ('Landed', v.landed, Icons.check_circle),
-      Verdict.notReceived => ('Not received', v.notReceived, Icons.cancel),
-      Verdict.mismatch => ('Looks edited', v.notReceived, Icons.warning_rounded),
-      Verdict.unreadable => ('Can’t read it', v.suspicious, Icons.help),
+    final (label, color) = switch (r.verdict.verdict) {
+      Verdict.landed => ('Landed', v.landed),
+      Verdict.notReceived => ('Not received', v.notReceived),
+      Verdict.mismatch => ('Looks edited', v.notReceived),
+      Verdict.unreadable => ('Can’t read it', v.suspicious),
     };
     final f = r.fields;
     final rows = [
@@ -169,16 +194,9 @@ class _VerdictCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(EriRadius.pill)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ],
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
             ),
           ),
           const SizedBox(height: 14),

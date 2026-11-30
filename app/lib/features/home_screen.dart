@@ -13,6 +13,7 @@ import 'package:eri/theme/eri_theme.dart';
 import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/bits.dart';
+import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
 /// Today: real money in, sales and profit from bank alerts; credits Eri wasn't sure about; the feed.
@@ -298,16 +299,8 @@ class NeedsYouCard extends ConsumerWidget {
     Future<void> act(Future<void> Function() f, String done) async {
       await f();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(done),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EriRadius.md)),
-            action: SnackBarAction(label: 'Undo', onPressed: () => sales.undo(e.id)),
-          ),
-        );
+      // swipe-down toast with a fuse showing how long Undo lasts (lib/theme/micro.dart)
+      showEriToast(context, done, onUndo: () => sales.undo(e.id));
     }
 
     String labelOf(Proposal p) {
@@ -550,7 +543,10 @@ class _Banner extends StatelessWidget {
             Icon(icon, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
+              child: Text(
+                text,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+              ),
             ),
           ],
         ),

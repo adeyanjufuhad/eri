@@ -79,3 +79,18 @@ React Bits components are React; the app is Flutter, so each one was **ported** 
 | Stepper | reactbits.dev/components/stepper | `lib/theme/bits.dart` (`EriStepper`) | First-run onboarding | Numbered dots, connector fills by scaleX, direction-aware slide, height eases. |
 
 **Removed as generic "AI" patterns:** the blue-to-violet stock gradient on the Today hero (now one solid Eri-blue bento tile), and the ⚠ emoji on the Canary pill. Chat sample text in the debug feed keeps its emoji because it imitates a real message.
+
+## App micro-interactions, 30 Nov 2026 (React Bits "micro" + Apple fluid-interface rules)
+
+Source category: https://reactbits.dev/c/micro (34 components; the 5 below map onto real Eri moments). Recipes rebuilt in Flutter in `app/lib/theme/micro.dart`, tuned with `.claude/skills/apple-design` (springs by damping ratio + response, momentum projection, rubber-banding, 1:1 tracking from finger-down, causal haptics) and Emil Kowalski's skills (`emil-design-eng`, `gestures`: toast enters/leaves the same way, swipe to dismiss, no animation on high-frequency actions). Licence: MIT + Commons Clause © David Haz.
+
+| Component | React Bits slug | Where in Eri | What we kept / changed |
+|---|---|---|---|
+| Rubber Segment | micro/rubber-segment | Books: Today / This week | Spring thumb (damping 1, response 0.3) stretches with speed and squashes as it lands; drag 1:1 with rubber-banding past the ends; a flick is projected (Apple's 0.998 decay) and lands with a little bounce (damping 0.8); selection haptic on change. |
+| Squish Switch | micro/squish-switch | Settings: bank apps, Canary | Thumb widens on pointer-down, follows a drag, stretches with speed; flick projection decides on/off; light haptic on the flip. Row tap still toggles (big target). |
+| Swipe Toast + Fuse Button | micro/swipe-toast, micro/fuse-button | "Logged … Undo" after every Needs-you choice; Canary confirmation | Rises from the bottom above the glass tab bar; swipe down (the way it came) to dismiss; a 3px fuse burns for the 5 s Undo window and pauses while a finger is on it; Undo has a medium haptic. Replaces Material SnackBars. |
+| Status Mark | micro/status-mark | Receipt check | One glyph from "checking" (spinning arc) to the verdict: the arc closes into a ring and draws ✓ (landed) / ✕ (not received, edited) / • (can't read). Light haptic on ✓, heavy on ✕. Replaces the spinner + icon. |
+
+Not used (no Eri moment for them, or they'd add motion to something done dozens of times a day): Shredder, Paper Crumple, Tear Ticket, Prompt Bar, Voice Pill, Comet Dial, Peek Rating, Pulse Heart, Scrub Field (product steppers stay still, per the animate skill), Swipe Row (Needs-you actions stay as buttons: one tap is faster than a swipe and easier to discover).
+
+Reduced motion (Android "Remove animations"): no stretch, bounce or slide; values jump and fade. Tests: `app/test/micro_test.dart`.

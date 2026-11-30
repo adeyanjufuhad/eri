@@ -8,6 +8,7 @@ import 'package:eri/matching/expenses.dart';
 import 'package:eri/parsing/bank_alert.dart' show banks;
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
 /// Settings: which bank apps Eri reads (nothing else on the phone is read), and the Canary switch.
@@ -31,8 +32,7 @@ class SettingsSheet extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
+                SquishSwitchTile(
                   value: canaryOn,
                   onChanged: (v) async {
                     await ref.read(dbProvider).setSetting('canary', v ? 'on' : 'off');
@@ -128,7 +128,6 @@ class WarnVendorsButton extends ConsumerWidget {
     icon: const Icon(Icons.campaign_outlined, size: 18),
     label: const Text('Warn other vendors'),
     onPressed: () async {
-      final messenger = ScaffoldMessenger.of(context);
       String msg;
       try {
         await (await ref.read(canaryProvider.future)).report(sender: sender, imageHash: imageHash);
@@ -137,7 +136,7 @@ class WarnVendorsButton extends ConsumerWidget {
       } catch (_) {
         msg = 'Couldn’t reach the network. Try again when you’re online.';
       }
-      messenger.showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
+      if (context.mounted) showEriToast(context, msg);
     },
   );
 }
@@ -175,10 +174,8 @@ class BankAppsCard extends ConsumerWidget {
                 builder: (context) {
                   final onPhone = installed == null || b.packages.any(installed.contains);
                   final on = b.packages.any(picked.contains);
-                  return SwitchListTile(
+                  return SquishSwitchTile(
                     key: ValueKey('bank-${b.name}'),
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
                     value: on,
                     onChanged: kIsWeb || !onPhone
                         ? null

@@ -3,6 +3,7 @@ import 'package:eri/data/db.dart';
 import 'package:eri/features/sheets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/micro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,8 +49,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  SwitchListTile tile(WidgetTester tester, String bank) =>
-      tester.widget<SwitchListTile>(find.byKey(ValueKey('bank-$bank')));
+  SquishSwitchTile tile(WidgetTester tester, String bank) =>
+      tester.widget<SquishSwitchTile>(find.byKey(ValueKey('bank-$bank')));
 
   testWidgets('nothing is read until the vendor ticks a bank; ticking saves all its app packages', (tester) async {
     await pumpSheet(tester);

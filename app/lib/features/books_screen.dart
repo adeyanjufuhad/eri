@@ -6,6 +6,7 @@ import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/bento.dart';
 import 'package:eri/theme/eri_theme.dart';
+import 'package:eri/theme/micro.dart';
 import 'package:eri/theme/motion.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -48,14 +49,11 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('Today')),
-              ButtonSegment(value: true, label: Text('This week')),
-            ],
-            selected: {week},
-            onSelectionChanged: (s) => setState(() => week = s.first),
+          // React Bits Rubber Segment: tap, drag or flick the thumb (lib/theme/micro.dart)
+          RubberSegment<bool>(
+            segments: const [(false, 'Today'), (true, 'This week')],
+            value: week,
+            onChanged: (w) => setState(() => week = w),
           ),
           const SizedBox(height: 16),
           Swap(
