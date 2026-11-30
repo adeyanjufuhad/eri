@@ -1,5 +1,4 @@
 import 'package:drift/native.dart';
-import 'package:eri/claims/claim_service.dart';
 import 'package:eri/data/db.dart';
 import 'package:eri/listener/ingest.dart';
 import 'package:eri/matching/expenses.dart';
@@ -22,30 +21,12 @@ void main() {
     postedAt: t0.add(Duration(minutes: minute)),
   );
 
-  test('"I don pay" with no money → not received after 10 minutes; chat text never enters the alert log', () async {
-    await ingest(db, [n('com.whatsapp', 'Tunde Bakare', 'I don pay, check am 🙏 ₦45,000', 0)]);
-    // other money lands, but not Tunde's
-    await ingest(db, [n('team.opay.pay', 'OPay', 'You have received ₦18,000.00 from AMAKA EZE.', 4)]);
-
-    expect((await db.select(db.paymentClaims).getSingle()).status, 'pending');
-    expect((await db.select(db.rawNotifications).get()).map((r) => r.package), everyElement('team.opay.pay'));
-
-    await Claims(db).resolve(now: t0.add(const Duration(minutes: 11)));
-    final c = await db.select(db.paymentClaims).getSingle();
-    expect(c.status, 'not_received');
-    expect(c.amountKobo, 4500000);
-  });
-
-  test('the money arrives → claim verified quietly', () async {
-    await ingest(db, [n('com.whatsapp', 'Chioma Okafor', "I've paid, check your account", 0)]);
-    await ingest(db, [n('team.opay.pay', 'OPay', 'You have received ₦25,000.00 from CHIOMA OKAFOR.', 2)]);
-    expect((await db.select(db.paymentClaims).getSingle()).status, 'verified');
-  });
-
-  test('chat chatter is dropped, not stored', () async {
-    await ingest(db, [n('com.whatsapp', 'Chioma', 'Is the gown available in blue?', 0)]);
-    expect(await db.select(db.paymentClaims).get(), isEmpty);
+  test('chat apps are never read: a WhatsApp "I don pay" is dropped, nothing stored, no claim', () async {
+    // the listener only forwards picked bank apps; this is a queue left by an older version
+    final added = await ingest(db, [n('com.whatsapp', 'Tunde Bakare', 'I don pay, check am 🙏 ₦45,000', 0)]);
+    expect(added, 0);
     expect(await db.select(db.rawNotifications).get(), isEmpty);
+    expect(await db.select(db.paymentClaims).get(), isEmpty);
   });
 
   test('debits become expenses; the vendor’s correction is remembered for that recipient', () async {

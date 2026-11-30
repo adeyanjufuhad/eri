@@ -5,12 +5,11 @@ import 'package:eri/data/db.dart';
 import 'package:eri/listener/notification_bridge.dart';
 import 'package:eri/books/pnl.dart';
 import 'package:eri/canary/canary.dart';
-import 'package:eri/claims/claim_alerts.dart';
-import 'package:eri/claims/claim_service.dart';
 import 'package:eri/matching/costing.dart';
 import 'package:eri/matching/expenses.dart';
 import 'package:eri/matching/matcher.dart';
 import 'package:eri/matching/sales.dart';
+import 'package:eri/parsing/bank_alert.dart' show banks;
 import 'package:eri/receipts/receipt_service.dart';
 
 final dbProvider = Provider<EriDb>((ref) {
@@ -22,14 +21,9 @@ final dbProvider = Provider<EriDb>((ref) {
 final bridgeProvider = Provider<NotificationBridge>((_) => NotificationBridge());
 
 final salesProvider = Provider<Sales>((ref) => Sales(ref.watch(dbProvider)));
-final claimsProvider = Provider<Claims>((ref) {
-  final bridge = ref.watch(bridgeProvider);
-  return Claims(ref.watch(dbProvider), onFlagged: (c) => warnOnPhone(bridge, c));
-});
 final receiptsProvider = Provider<Receipts>((ref) => Receipts(ref.watch(dbProvider)));
 
 final expensesProvider = StreamProvider<List<Expense>>((ref) => ref.watch(dbProvider).watchExpenses());
-final claimListProvider = StreamProvider<List<PaymentClaim>>((ref) => ref.watch(dbProvider).watchClaims());
 
 /// Canary client with this install's random id (created once, kept on the phone).
 final canaryProvider = FutureProvider<CanaryClient>((ref) async {
@@ -51,8 +45,14 @@ final canaryFlagsProvider = FutureProvider.family<int, ({String? sender, String?
   return (await ref.watch(canaryProvider.future)).flags(sender: q.sender, imageHash: q.imageHash);
 });
 
-/// Opt-in "I've paid" checks (stored natively so the listener can read it).
-final chatChecksProvider = FutureProvider<bool>((ref) => ref.watch(bridgeProvider).chatChecks());
+/// The bank apps Eri reads (package names), as the vendor picked them. Stored natively so the listener can read
+/// it while Eri is closed. Empty until they pick: then Eri reads nothing.
+final bankAppsProvider = FutureProvider<Set<String>>((ref) => ref.watch(bridgeProvider).bankApps());
+
+/// Which known bank apps are installed on this phone (so the picker can say "not on this phone").
+final installedBankAppsProvider = FutureProvider<Set<String>>(
+  (ref) => ref.watch(bridgeProvider).installedApps({for (final b in banks) ...b.packages}),
+);
 
 /// Re-checked whenever the app comes back to the front (the user may have just granted it in Settings).
 final permissionProvider = FutureProvider<bool>((ref) => ref.watch(bridgeProvider).isPermissionGranted());
@@ -95,7 +95,6 @@ class Books {
     required this.lowStock,
     required this.spentKobo,
     required this.deliveryKobo,
-    required this.claims,
   });
 
   final int moneyInKobo, moneyOutKobo, salesCount, profitKobo;
@@ -109,8 +108,6 @@ class Books {
   /// Same sum as the Books screen (computePnl): gross profit + delivery − business expenses.
   int get netKobo => profitKobo + deliveryKobo - spentKobo;
 
-  /// "I've paid" claims still worth showing: waiting, or the money didn't come (last 24h, not dismissed).
-  final List<PaymentClaim> claims;
   final List<BankEvent> needsYou; // credits with no decision yet (last 7 days)
   final Map<int, EventLabel> labels; // bank event id → what it became
   final List<Product> lowStock;
@@ -123,7 +120,6 @@ final booksProvider = Provider<Books>((ref) {
   final items = ref.watch(orderItemsProvider).value ?? const [];
   final products = ref.watch(productsProvider).value ?? const [];
   final expenses = ref.watch(expensesProvider).value ?? const [];
-  final claims = ref.watch(claimListProvider).value ?? const [];
   final now = DateTime.now();
   final expenseByEvent = {for (final x in expenses) x.bankEventId: ExpenseCategory.fromName(x.category)};
 
@@ -186,10 +182,6 @@ final booksProvider = Provider<Books>((ref) {
     ],
     labels: labels,
     spentKobo: pnl.expensesKobo,
-    claims: [
-      for (final c in claims)
-        if (!c.dismissed && c.status != 'verified' && now.difference(c.claimedAt) < const Duration(hours: 24)) c,
-    ],
     lowStock: [
       for (final p in products)
         if (p.qtyOnHand <= p.lowStockThreshold) p,

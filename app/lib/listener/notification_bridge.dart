@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:eri/parsing/bank_alert.dart';
 
 /// Dart side of android/.../EriNotificationListener.kt + MainActivity.kt.
-/// The listener queues money-looking notifications on the phone; [drain] takes them out of the queue.
+/// The listener queues notifications from the vendor's chosen bank apps; [drain] takes them out of the queue.
 /// In the browser preview there is no listener: everything reports "no access, nothing queued".
 class NotificationBridge {
   static const _methods = MethodChannel('eri/notifications');
@@ -20,28 +20,25 @@ class NotificationBridge {
     if (!kIsWeb) await _methods.invokeMethod<void>('openPermissionSettings');
   }
 
-  /// Opt-in "I've paid" checks on WhatsApp / Instagram previews. Stored natively so the listener can read it.
-  Future<bool> chatChecks() async {
-    if (kIsWeb) return false;
-    return await _methods.invokeMethod<bool>('getChatChecks').catchError((_) => false) ?? false;
+  /// The bank apps Eri reads (package names). Stored natively so the listener can check it while Eri is closed.
+  /// Empty until the vendor picks: nothing is read.
+  Future<Set<String>> bankApps() async {
+    if (kIsWeb) return const {};
+    final list = await _methods.invokeListMethod<String>('getBankApps').catchError((_) => <String>[]);
+    return {...?list};
   }
 
-  Future<void> setChatChecks(bool on) async {
-    if (!kIsWeb) await _methods.invokeMethod<void>('setChatChecks', on);
+  Future<void> setBankApps(Set<String> packages) async {
+    if (!kIsWeb) await _methods.invokeMethod<void>('setBankApps', packages.toList());
   }
 
-  /// Android 13+ asks "Allow Eri to send notifications?" (once). Called when chat checks are turned on.
-  Future<void> askToNotify() async {
-    if (!kIsWeb) await _methods.invokeMethod<void>('askToNotify').catchError((_) {});
-  }
-
-  /// A system notification for a claim warning; false when notifications are off or unavailable.
-  Future<bool> notifyClaim(int id, String title, String body) async {
-    if (kIsWeb) return false;
-    return await _methods
-            .invokeMethod<bool>('notifyClaim', {'id': id, 'title': title, 'body': body})
-            .catchError((_) => false) ??
-        false;
+  /// Which of [packages] are installed on this phone.
+  Future<Set<String>> installedApps(Iterable<String> packages) async {
+    if (kIsWeb) return const {};
+    final list = await _methods
+        .invokeListMethod<String>('installedApps', packages.toList())
+        .catchError((_) => <String>[]);
+    return {...?list};
   }
 
   /// Fires whenever the listener queues something while the app is open.

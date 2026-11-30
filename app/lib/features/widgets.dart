@@ -96,6 +96,7 @@ TextFormField countField(TextEditingController c, String label) => TextFormField
 Future<T?> showEriSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true, // a tall sheet (Settings, with every bank) stops below the status bar
   backgroundColor: EriColors.background,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(EriRadius.xl))),
   // drawer curve; leaving is quicker than arriving (the vendor already decided)

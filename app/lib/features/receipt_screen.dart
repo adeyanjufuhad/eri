@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/core/time.dart';
-import 'package:eri/features/claims_widgets.dart';
+import 'package:eri/features/sheets.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/receipts/receipt.dart';

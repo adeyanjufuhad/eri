@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/core/time.dart';
 import 'package:eri/data/db.dart';
-import 'package:eri/features/claims_widgets.dart';
+import 'package:eri/features/sheets.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/matcher.dart';
 import 'package:eri/providers.dart';
@@ -21,6 +22,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final granted = ref.watch(permissionProvider).value ?? true;
+    // null while loading: no banner flashes in before the answer
+    final pickedBanks = ref.watch(bankAppsProvider).value;
     final events = ref.watch(eventsProvider).value ?? const <BankEvent>[];
     final books = ref.watch(booksProvider);
     final v = Theme.of(context).extension<EriVerdicts>()!;
@@ -62,7 +65,22 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            if (!granted) ...[_PermissionBanner(onTap: () => context.go('/welcome')), const SizedBox(height: 12)],
+            if (!granted) ...[
+              _Banner(
+                icon: Icons.notifications_off_outlined,
+                text: 'Eri can’t see your bank alerts yet. Tap to allow notification access.',
+                onTap: () => context.go('/welcome'),
+              ),
+              const SizedBox(height: 12),
+            ] else if (!kIsWeb && pickedBanks != null && pickedBanks.isEmpty) ...[
+              // Eri reads only the bank apps the vendor picks; until then it reads nothing
+              _Banner(
+                icon: Icons.account_balance_outlined,
+                text: 'Pick the bank apps Eri should read. Until you do, no alerts are logged.',
+                onTap: () => showEriSheet<void>(context, (_) => const SettingsSheet()),
+              ),
+              const SizedBox(height: 12),
+            ],
             // Magic Bento (React Bits): unequal tiles, one spotlight that follows the finger across the grid.
             // The money-in tile is the only solid colour on the screen: it's the product's whole promise.
             BentoScope(
@@ -188,18 +206,6 @@ class HomeScreen extends ConsumerWidget {
                     ),
                 ],
               ),
-            ],
-            // "I've paid" claims first: a fake one costs the vendor the goods
-            if (books.claims.isNotEmpty) ...[
-              SectionLabel('Payment claims (${books.claims.length})'),
-              for (final c in books.claims) ...[
-                EnterOnce(
-                  key: ValueKey('claim-${c.id}-${c.status}'),
-                  animate: justNow(c.claimedAt) || c.status != 'pending',
-                  child: Spotlight(child: ClaimCard(c)),
-                ),
-                const SizedBox(height: 10),
-              ],
             ],
             if (books.needsYou.isNotEmpty) ...[
               SectionLabel('Needs you (${books.needsYou.length})'),
@@ -524,8 +530,10 @@ class EventTile extends StatelessWidget {
   }
 }
 
-class _PermissionBanner extends StatelessWidget {
-  const _PermissionBanner({required this.onTap});
+class _Banner extends StatelessWidget {
+  const _Banner({required this.icon, required this.text, required this.onTap});
+  final IconData icon;
+  final String text;
   final VoidCallback onTap;
 
   @override
@@ -535,17 +543,14 @@ class _PermissionBanner extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(EriRadius.md),
       onTap: onTap,
-      child: const Padding(
-        padding: EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.notifications_off_outlined, color: Colors.white),
-            SizedBox(width: 12),
+            Icon(icon, color: Colors.white),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                'Eri can’t see your bank alerts yet. Tap to allow notification access.',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-              ),
+              child: Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
             ),
           ],
         ),

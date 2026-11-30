@@ -61,7 +61,6 @@ class _EriAppState extends ConsumerState<EriApp> {
   );
   late final AppLifecycleListener _life;
   StreamSubscription<void>? _pings;
-  Timer? _claimTick;
   void Function()? _stopShares;
 
   @override
@@ -72,8 +71,6 @@ class _EriAppState extends ConsumerState<EriApp> {
     _drain();
     // alerts that arrive while Eri is open
     _pings = ref.read(bridgeProvider).pings.listen((_) => _drain());
-    // "I've paid" claims run out after 10 minutes even if no new alert arrives
-    _claimTick = Timer.periodic(const Duration(seconds: 30), (_) => ref.read(claimsProvider).resolve());
     // "Share → Eri" on a receipt screenshot
     _stopShares = ref.read(sharedImagesProvider)((path) => _router.push('/receipt', extra: path));
     // alerts that arrived while it was closed, and permission granted in Settings
@@ -81,7 +78,6 @@ class _EriAppState extends ConsumerState<EriApp> {
       onResume: () {
         ref.invalidate(permissionProvider);
         _drain();
-        ref.read(claimsProvider).resolve();
       },
     );
   }
@@ -90,7 +86,7 @@ class _EriAppState extends ConsumerState<EriApp> {
     try {
       final items = await ref.read(bridgeProvider).drain();
       if (items.isNotEmpty) {
-        await ingest(ref.read(dbProvider), items, sales: ref.read(salesProvider), claims: ref.read(claimsProvider));
+        await ingest(ref.read(dbProvider), items, sales: ref.read(salesProvider));
       }
     } catch (e) {
       debugPrint('eri: drain failed: $e'); // e.g. not on Android; the queue keeps the items for next time
@@ -100,7 +96,6 @@ class _EriAppState extends ConsumerState<EriApp> {
   @override
   void dispose() {
     _pings?.cancel();
-    _claimTick?.cancel();
     _stopShares?.call();
     _life.dispose();
     _router.dispose();

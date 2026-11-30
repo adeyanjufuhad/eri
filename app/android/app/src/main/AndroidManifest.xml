@@ -1,8 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Google Fonts now, Supabase sync from Day 2. Raw notification text never goes over it. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Android 13+: asked only when the vendor turns on "I've paid" checks, to warn about missing money -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Eri"
         android:name="${applicationName}"
@@ -57,6 +55,19 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- bank apps Eri can read, so Settings can show which are on this phone (keep in sync with
+             banks in lib/parsing/bank_alert.dart) -->
+        <package android:name="com.gtbank.gtworldv1" />
+        <package android:name="team.opay.pay" />
+        <package android:name="com.moniepoint.personal" />
+        <package android:name="com.teamapt.monnify.pos.moniepointapp" />
+        <package android:name="com.kudabank.app" />
+        <package android:name="com.palmpay.android" />
+        <package android:name="com.transsnet.palmpay" />
+        <package android:name="com.zenithBank.eazymoney" />
+        <package android:name="com.zenithbank.eazybyzenith" />
+        <package android:name="com.ubanquity.ubamobilebanking" />
+        <package android:name="com.accessbank.accessmobile" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

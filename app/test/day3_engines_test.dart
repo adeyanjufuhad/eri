@@ -1,9 +1,8 @@
-import 'package:eri/claims/claims.dart';
 import 'package:eri/matching/expenses.dart';
 import 'package:eri/receipts/receipt.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// SYNTHETIC chat lines and receipt texts (written to look like real ones). Replace with real, redacted samples.
+// SYNTHETIC receipt texts (written to look like real ones). Replace with real, redacted samples.
 void main() {
   group('expenses', () {
     test('keywords', () {
@@ -18,112 +17,6 @@ void main() {
         classifyDebit(counterparty: 'ADA OBI', remembered: {'ada obi': ExpenseCategory.supplier}),
         ExpenseCategory.supplier,
       );
-    });
-  });
-
-  group('chat claims', () {
-    test('claims, pidgin included', () {
-      expect(detectClaim(title: 'Tunde Bakare', text: 'I don pay, check am 🙏')!.sender, 'Tunde Bakare');
-      expect(detectClaim(title: 'Chioma', text: "I've sent it, check your account")!.amountKobo, isNull);
-      expect(detectClaim(title: 'Chioma', text: 'Transfer don go. ₦45,000')!.amountKobo, 4500000);
-      expect(detectClaim(title: 'Ada', text: 'payment made 45k')!.amountKobo, 4500000);
-      expect(detectClaim(title: 'Femi A (2 messages)', text: 'I have paid')!.sender, 'Femi A');
-      expect(detectClaim(title: 'Bola', text: 'Good afternoon ma, I just paid for the gown')!.sender, 'Bola');
-      expect(detectClaim(title: 'Kemi', text: 'I don send the money')!.sender, 'Kemi');
-      expect(detectClaim(title: 'Kemi', text: 'I don send am o')!.sender, 'Kemi');
-      expect(detectClaim(title: 'Kemi', text: 'I sent 25k')!.amountKobo, 2500000);
-      expect(detectClaim(title: 'Kemi', text: 'Alert don enter?'), isNull); // a question, not a claim
-      expect(detectClaim(title: 'Ife', text: 'Done the transfer')!.sender, 'Ife');
-      expect(detectClaim(title: 'Ife', text: 'We have transferred ₦18,000')!.amountKobo, 1800000);
-    });
-    test('false alarms seen on a real phone (30 Nov) are not claims', () {
-      // group chats: "Group: Sender", "Sender @ Group", and WhatsApp's "~ Name" for a member not in contacts
-      expect(detectClaim(title: 'Lagos Buyers: Femi A', text: 'I have paid'), isNull);
-      expect(detectClaim(title: 'Femi A @ Lagos Buyers', text: 'I have paid'), isNull);
-      expect(detectClaim(title: '~ Coach', text: 'I have paid'), isNull);
-      // "send" about a document, not money
-      expect(
-        detectClaim(title: 'AbuYaasir', text: "Na'am. The one I wrote wasn't correct. So I just send that. While I try to fix it"),
-        isNull,
-      );
-      // an all-caps broadcast, and a long advert that happens to say "payment made"
-      expect(
-        detectClaim(title: 'Mike Media', text: '📷 ANOTHER STALITE E PORTAL ACCESS AND BANDWIDTH MAINTENANCE AND PAYMENT MADE EASY'),
-        isNull,
-      );
-      expect(
-        detectClaim(
-          title: 'Mike Media',
-          text: 'Get your portal access sorted today. Data bundles, bandwidth upgrades and maintenance, with payment made easy through our app. Message us for prices.',
-        ),
-        isNull,
-      );
-      // words that merely contain "i" + a verb
-      expect(detectClaim(title: 'Tunde', text: 'Mini payment plan available'), isNull);
-    });
-    test('promises and questions are not claims', () {
-      expect(detectClaim(title: 'Tunde', text: 'I will pay tomorrow'), isNull);
-      expect(detectClaim(title: 'Tunde', text: 'I go send am later'), isNull);
-      expect(detectClaim(title: 'Tunde', text: 'Have you received?'), isNull);
-      expect(detectClaim(title: 'Tunde', text: "I haven't paid yet"), isNull);
-      expect(detectClaim(title: 'Tunde', text: 'Is the gown still available'), isNull);
-    });
-
-    final at = DateTime(2026, 11, 24, 14, 0);
-    ClaimCredit c(int id, int kobo, int minutes, [String? who]) => ClaimCredit(
-      id: id,
-      amountKobo: kobo,
-      occurredAt: at.add(Duration(minutes: minutes)),
-      counterparty: who,
-    );
-
-    test('money from the same person → verified', () {
-      final r = resolveClaim(
-        sender: 'Chioma Okafor',
-        amountKobo: 4500000,
-        claimedAt: at,
-        now: at.add(const Duration(minutes: 2)),
-        credits: [c(1, 4500000, 1, 'CHIOMA OKAFOR')],
-      );
-      expect(r.status, ClaimStatus.verified);
-      expect(r.bankEventId, 1);
-    });
-    test('still within the 10 minutes → pending', () {
-      expect(
-        resolveClaim(sender: 'Tunde', claimedAt: at, now: at.add(const Duration(minutes: 5)), credits: const []).status,
-        ClaimStatus.pending,
-      );
-    });
-    test('10 minutes, nothing from Tunde (other money landed) → not received', () {
-      final r = resolveClaim(
-        sender: 'Tunde Bakare',
-        amountKobo: 4500000,
-        claimedAt: at,
-        now: at.add(const Duration(minutes: 11)),
-        credits: [c(2, 1800000, 4, 'AMAKA EZE')],
-      );
-      expect(r.status, ClaimStatus.notReceived);
-    });
-    test('same person, different amount → mismatch', () {
-      final r = resolveClaim(
-        sender: 'Tunde Bakare',
-        amountKobo: 4500000,
-        claimedAt: at,
-        now: at.add(const Duration(minutes: 11)),
-        credits: [c(3, 450000, 3, 'TUNDE BAKARE')],
-      );
-      expect(r.status, ClaimStatus.mismatch);
-      expect(r.bankEventId, 3);
-    });
-    test('a credit already used for another claim doesn’t count twice', () {
-      final r = resolveClaim(
-        sender: 'Tunde Bakare',
-        claimedAt: at,
-        now: at.add(const Duration(minutes: 11)),
-        credits: [c(4, 4500000, 1, 'TUNDE BAKARE')],
-        taken: {4},
-      );
-      expect(r.status, ClaimStatus.notReceived);
     });
   });
 

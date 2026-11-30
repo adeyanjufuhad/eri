@@ -15,14 +15,12 @@ class DebugFeedScreen extends ConsumerWidget {
   // lets the flow be shown without bank apps (emulator, browser preview). Synthetic text.
   static final _samples = [
     (
-      'com.google.android.apps.messaging',
+      'com.gtbank.gtworldv1', // only picked bank apps are read now (no SMS, no chat apps)
       'GTBank',
       'GTBank: Acct 01******89 Cr NGN25,000.00 from CHIOMA OKAFOR Desc: ankara gown Avail Bal: NGN412,300.00',
     ),
     ('team.opay.pay', 'Transfer received', 'You have received ₦8,500.00 from FEMI ADEYEMI.'),
     ('com.kudabank.app', 'Money out', 'You sent ₦4,150.00 to GIG LOGISTICS.'),
-    // a chat preview: becomes an "I've paid" claim (Settings → chat checks on the phone)
-    ('com.whatsapp', 'Tunde Bakare', 'I don pay, check am 🙏 ₦45,000'),
   ];
 
   @override
@@ -66,7 +64,7 @@ class DebugFeedScreen extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () {
                 final s = _samples[DateTime.now().second % _samples.length];
-                ingest(ref.read(dbProvider), sales: ref.read(salesProvider), claims: ref.read(claimsProvider), [
+                ingest(ref.read(dbProvider), sales: ref.read(salesProvider), [
                   p.RawNotification(package: s.$1, title: s.$2, text: s.$3, postedAt: DateTime.now()),
                 ]);
               },
