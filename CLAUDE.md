@@ -14,7 +14,9 @@ Eri (from Yoruba *ẹ̀rí*, "proof / evidence / witness") is an Android app for
 
 Tagline: **Proof, not screenshots.**
 
-Built for the **Mavuly Hackathon 2026** (build window 23–29 Nov 2026, submit by 11:59 PM WAT 29 Nov).
+Built for the **Mavuly Hackathon 2026**. **Extended (30 Nov 2026):** submissions close **11:59 PM Sun 6 Dec 2026**, winners announced 10 Dec. (Original window was 23–29 Nov; Mavuly's new brief says "build starts 30 November".)
+
+Judging: understood within 30 seconds, working core features, user testing, market appeal, focused scope. Track: solving a clear user problem. Submit: project details, a **public GitHub repo**, and a **3–5 minute demo video** (no app-store publishing needed). Prizes: ₦250k / ₦150k / ₦100k, plus possible launch support.
 
 ## Repo layout
 
@@ -28,7 +30,7 @@ Built for the **Mavuly Hackathon 2026** (build window 23–29 Nov 2026, submit b
 
 ## Hard rules
 
-1. **Branch:** work on `frontend`. Never commit to `main` directly. Final merge happens on Day 7.
+1. **Branch:** work on `frontend`. Never commit to `main` directly. Final merge happens before submission (by 6 Dec).
 2. **Build window:** no app or landing-page source code may be committed before **Mon 23 Nov 2026**. Docs/assets are fine.
 3. **Commits:** do **not** add any `Co-authored-by: Claude` / `Co-Authored-By` trailer to commit messages. Small, frequent commits with clear messages.
 4. **Privacy:** raw notification text and chat previews **never leave the device**. Sync only parsed fields + `raw_hash`. API keys live in Supabase Edge Function secrets, never in the app or the web bundle.

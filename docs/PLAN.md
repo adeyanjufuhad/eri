@@ -6,6 +6,7 @@
 ## Ground rules
 
 - **Build window:** Mon 23 Nov – Sun 29 Nov 2026, submissions close **11:59 PM WAT on 29 Nov**.
+- **Extended (announced 30 Nov):** submissions now close **11:59 PM on Sun 6 Dec 2026**; winners 10 Dec. Demo video is **3–5 minutes**; the repo must be **public**. Judges weigh: clear in 30 seconds, working core features, user testing, market appeal, focused scope.
 - **Before 23 Nov:** only docs, design research, assets and skills go in the repo. **No app or landing-page code before Mon 23 Nov** (Mavuly rule C: a new app must be built inside the window).
 - **What to submit:** project name, short description, public GitHub repo with a README judges can follow, and a demo video (MP4/WebM/MOV, ≤300MB).
 - **Branch:** all work goes on `frontend`. Do not push to `main` until the final merge on Day 7.
