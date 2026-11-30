@@ -11,7 +11,6 @@ const columns: { title: string; links: [string, string][] }[] = [
       ["#how", "The problem"],
       ["#sale", "Real sales, zero taps"],
       ["#fakes", "Fake receipt check"],
-      ["#claims", "“I don pay” watch"],
       ["#books", "Books and stock"],
     ],
   },

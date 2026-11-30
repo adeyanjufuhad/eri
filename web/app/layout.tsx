@@ -7,7 +7,7 @@ const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"], weight: [
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 const description =
-  "Eri reads the bank alerts on your Android phone, logs every real sale, and catches fake “I’ve paid” claims before the goods leave.";
+  "Eri reads the bank alerts on your Android phone, logs every real sale, and catches fake payment screenshots before the goods leave.";
 
 export const metadata: Metadata = {
   title: "Eri: Proof, not screenshots",

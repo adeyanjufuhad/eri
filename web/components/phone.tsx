@@ -6,7 +6,7 @@ type Verdict = "landed" | "not-received" | "suspicious";
 const feed: { item: string; who: string; kobo: number; verdict: Verdict; label: string }[] = [
   { item: "Ankara Gown", who: "Chioma O.", kobo: 2_500_000, verdict: "landed", label: "Landed" },
   { item: "Adire Two-piece", who: "Amaka E.", kobo: 1_800_000, verdict: "landed", label: "Landed" },
-  { item: "Claim: “I don pay”", who: "Tunde B.", kobo: 4_500_000, verdict: "not-received", label: "No money" },
+  { item: "Receipt check", who: "Tunde B.", kobo: 4_500_000, verdict: "not-received", label: "Not received" },
   { item: "Aso-oke Cap", who: "Femi A.", kobo: 850_000, verdict: "landed", label: "Landed" },
 ];
 
@@ -66,7 +66,7 @@ export function HandPhone({ children }: { children?: React.ReactNode }) {
 // A still of the app's Today screen (app/lib/features/home_screen.dart), so the site shows the app as it is:
 // the wordmark row, the Magic Bento summary (money in is the only solid tile; then Sales/Profit and
 // Net/Spent at unequal widths), the feed, and the liquid-glass tab bar with its thumb on Today.
-// Today's numbers add up: ₦25,000 + ₦18,000 + ₦8,500 landed; Tunde's ₦45,000 never came.
+// Today's numbers add up: ₦25,000 + ₦18,000 + ₦8,500 landed; Tunde's ₦45,000 receipt was fake.
 const IN = 5_150_000;
 const PROFIT = 1_540_000;
 const SPENT = 150_000;

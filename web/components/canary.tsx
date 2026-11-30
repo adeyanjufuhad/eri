@@ -199,8 +199,8 @@ export function Canary() {
               className="absolute w-[230px] rounded-2xl border-2 border-suspicious bg-card p-3 shadow-lift max-sm:w-[180px]"
               style={{ left: `${((ax + 16) / 500) * 100}%`, top: `${((ay - 14) / 410) * 100}%` }}
             >
-              <p className="text-[11px] text-muted-foreground">Abuja vendor · WhatsApp</p>
-              <p className="mt-0.5 text-[12px] font-semibold">Tunde Bakare: “I don pay, check am”</p>
+              <p className="text-[11px] text-muted-foreground">Abuja vendor · receipt check</p>
+              <p className="mt-0.5 text-[12px] font-semibold">Tunde Bakare: edited ₦45,000 receipt</p>
               <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-suspicious">
                 <span aria-hidden>⚠</span> Flagged by 3 Eri vendors this week
               </p>

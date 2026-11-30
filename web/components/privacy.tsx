@@ -1,11 +1,11 @@
 import { SectionTag, h2Class } from "@/components/stage-frame";
 
 // §8: what stays on the phone vs what syncs. Mirrors docs/DATA_MODEL.md: bank_events sync parsed fields
-// + raw_hash; raw_notifications and chat_previews are on-device only. Static: nothing here needs motion.
+// + raw_hash; raw_notifications are on-device only. Eri reads only the bank apps the vendor picks (no chat apps). Static: nothing here needs motion.
 const stays = [
   "The full alert text, word for word",
   "Your balance and account numbers",
-  "WhatsApp and Instagram previews (deleted after 24h)",
+  "Every other app: Eri reads only the bank apps you pick",
   "Receipt screenshots you share in",
 ];
 const syncs: [string, string][] = [
