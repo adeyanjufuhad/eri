@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { SectionTag, h2Class } from "@/components/stage-frame";
+import { h2Class } from "@/components/stage-frame";
 import { Wordmark } from "@/components/logo";
 
 // §9: a bio link morphs into the verified Eri Score page (scrubbed), next to the waitlist form.
@@ -41,11 +41,7 @@ export function ScoreCta() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
-            <SectionTag>Eri Score · coming soon</SectionTag>
-            <h2
-              id="score-title"
-              className={`mt-5 ${h2Class}`}
-            >
+            <h2 id="score-title" className={h2Class}>
               Show buyers
               <br />
               your proof.

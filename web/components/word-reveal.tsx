@@ -2,7 +2,6 @@
 
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
-import { SectionTag } from "@/components/stage-frame";
 
 const lines: { text: string; accent?: boolean }[] = [
   { text: "Customers send screenshots." },
@@ -39,9 +38,6 @@ export function WordReveal() {
   return (
     <section id="how" className="relative px-5 py-[22vh] sm:px-8" aria-labelledby="problem-title">
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-8">
-          <SectionTag>The problem</SectionTag>
-        </div>
         <h2 id="problem-title" className="sr-only">
           The problem
         </h2>
