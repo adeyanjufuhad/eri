@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { h2Class } from "@/components/stage-frame";
 import { Wordmark } from "@/components/logo";
+import { APK_NOTE, APK_URL } from "@/lib/download";
 
-// §9: a bio link morphs into the verified Eri Score page (scrubbed), next to the waitlist form.
+// §9: a bio link morphs into the verified Eri Score page (scrubbed), next to the app download.
 // Eri Score is a stretch feature, so it's labelled "coming soon".
 export function ScoreCta() {
   const root = useRef<HTMLElement>(null);
-  const [sent, setSent] = useState(false);
 
   useGSAP(
     () => {
@@ -37,7 +37,7 @@ export function ScoreCta() {
   );
 
   return (
-    <section ref={root} id="waitlist" className="pin h-[220vh]" aria-labelledby="score-title">
+    <section ref={root} id="download" className="pin h-[220vh]" aria-labelledby="score-title">
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
@@ -51,34 +51,21 @@ export function ScoreCta() {
               deliveries, not screenshots. It&rsquo;s the start of credit for vendors who were never on paper.
             </p>
 
-            <form
-              className="mt-6 flex max-w-md flex-col gap-2 sm:flex-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-            >
-              <label htmlFor="waitlist-email" className="sr-only">
-                Email
-              </label>
-              <input
-                id="waitlist-email"
-                type="email"
-                required
-                placeholder="you@yourstore.com"
-                className="min-w-0 flex-1 rounded-full border border-input bg-card px-5 py-3 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15"
-              />
-              <button
-                type="submit"
-                className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
+            <div className="mt-6 flex max-w-md flex-col gap-3">
+              <a
+                href={APK_URL}
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
               >
-                Join the waitlist
-              </button>
-            </form>
-            {/* shortcut: the form isn't wired to a backend yet; connect it to Supabase once the project exists (Day 2) */}
-            <p className="mt-2 min-h-5 pl-5 text-xs text-muted-foreground" aria-live="polite">
-              {sent ? "Sign-ups open on launch day. This form doesn’t save anything yet." : "Android only for now. No spam."}
-            </p>
+                <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />
+                </svg>
+                Download Eri for Android
+              </a>
+              <p className="pl-1 text-xs leading-relaxed text-muted-foreground">
+                {APK_NOTE}. Your phone will ask to allow installs from your browser: that&rsquo;s normal for apps from
+                outside the Play Store. Open Eri, pick your bank apps, and your next payment logs itself.
+              </p>
+            </div>
           </div>
 
           <div className="relative mx-auto h-[420px] w-[300px] max-md:-mb-[118px] max-md:origin-top max-md:scale-[0.72] sm:w-[320px] [@media(prefers-reduced-motion:reduce)]:h-auto">

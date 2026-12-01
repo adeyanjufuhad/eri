@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Wordmark } from "@/components/logo";
+import { APK_URL } from "@/lib/download";
 
 const columns: { title: string; links: [string, string][] }[] = [
   {
@@ -19,7 +20,7 @@ const columns: { title: string; links: [string, string][] }[] = [
     links: [
       ["#canary", "Canary network"],
       ["#privacy", "Privacy on the phone"],
-      ["#waitlist", "Eri Score (soon)"],
+      ["#download", "Download the app"],
     ],
   },
 ];
@@ -68,10 +69,10 @@ export function SiteFooter() {
           </h2>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
-              href="#waitlist"
+              href={APK_URL}
               className="rounded-full bg-primary px-6 py-3.5 text-center text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
             >
-              Join the waitlist
+              Download for Android
             </a>
             <a
               href="#how"

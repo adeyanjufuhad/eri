@@ -1,6 +1,7 @@
 "use client";
 
 import { Wordmark } from "@/components/logo";
+import { APK_URL } from "@/lib/download";
 
 const links = [
   ["how", "The problem"],
@@ -34,10 +35,11 @@ export function SiteNav() {
         </div>
 
         <a
-          href="#waitlist"
+          href={APK_URL}
           className="relative rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-[background-color,transform] duration-150 ease-out hover:bg-primary active:scale-[0.97]"
         >
-          Join the waitlist
+          <span className="sm:hidden">Get the app</span>
+          <span className="max-sm:hidden">Download the app</span>
         </a>
       </nav>
 
