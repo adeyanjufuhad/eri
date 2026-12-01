@@ -19,6 +19,22 @@ Planning docs are in [`/docs`](docs); day-by-day notes in [`docs/PROGRESS.md`](d
 - [Data model](docs/DATA_MODEL.md)
 - [Design system & landing page storyboard](docs/DESIGN.md)
 
+## Try it
+
+**The app (Android).** Install Flutter (stable), plug in an Android phone with USB debugging on, then:
+
+```sh
+cd app
+flutter pub get
+flutter run
+```
+
+First run walks you through it: pick the bank apps you get paid into, then allow notification access. Send ₦100 between two of your own accounts and watch it land on Today. No bank handy? Open the alert log (receipt icon, top right) and use **Demo shop** + **Simulate alert** (debug builds only). **Check receipt** has two sample receipts, one real and one edited. More in [`app/README.md`](app/README.md).
+
+**The landing page.** `cd web && npm install && npm run dev`, then open http://localhost:3000.
+
+**Tests.** `cd app && flutter test` covers the alert parsers, matching engine, books (day / week / month), receipt check and the main screens.
+
 ## Privacy
 
 Eri reads notifications only from the bank apps the vendor ticks: never chat apps, never SMS. Raw notification text never leaves the phone. Eri syncs only parsed fields (amount, time, counterparty, match), plus a hash for deduplication.
