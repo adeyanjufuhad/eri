@@ -80,6 +80,7 @@ class _EriAppState extends ConsumerState<EriApp> {
     _life = AppLifecycleListener(
       onResume: () {
         ref.invalidate(permissionProvider);
+        ref.invalidate(batteryOkProvider); // back from the battery dialog or App info
         _drain();
       },
     );

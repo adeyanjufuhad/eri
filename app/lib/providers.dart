@@ -54,6 +54,14 @@ final installedBankAppsProvider = FutureProvider<Set<String>>(
   (ref) => ref.watch(bridgeProvider).installedApps({for (final b in banks) ...b.packages}),
 );
 
+/// Whether battery optimisation leaves Eri alone. Re-checked on resume, like the permission below.
+final batteryOkProvider = FutureProvider<bool>((ref) => ref.watch(bridgeProvider).batteryUnrestricted());
+
+/// The phone's maker, upper-cased ("TECNO"), for the right background-switch tip.
+final manufacturerProvider = FutureProvider<String>(
+  (ref) async => (await ref.watch(bridgeProvider).manufacturer()).toUpperCase(),
+);
+
 /// Re-checked whenever the app comes back to the front (the user may have just granted it in Settings).
 final permissionProvider = FutureProvider<bool>((ref) => ref.watch(bridgeProvider).isPermissionGranted());
 

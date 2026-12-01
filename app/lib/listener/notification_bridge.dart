@@ -32,6 +32,29 @@ class NotificationBridge {
     if (!kIsWeb) await _methods.invokeMethod<void>('setBankApps', packages.toList());
   }
 
+  /// True when Android's battery optimisation leaves Eri alone, so the listener keeps running on a locked phone.
+  /// The browser preview has no listener to protect: true.
+  Future<bool> batteryUnrestricted() async {
+    if (kIsWeb) return true;
+    return await _methods.invokeMethod<bool>('isBatteryUnrestricted').catchError((_) => true) ?? true;
+  }
+
+  /// Android's one-tap "Let Eri always run in background?" dialog.
+  Future<void> askBatteryUnrestricted() async {
+    if (!kIsWeb) await _methods.invokeMethod<void>('askBatteryUnrestricted').catchError((_) {});
+  }
+
+  /// Eri's App info page (Tecno/Infinix/itel and others keep their own background switches there).
+  Future<void> openAppSettings() async {
+    if (!kIsWeb) await _methods.invokeMethod<void>('openAppSettings').catchError((_) {});
+  }
+
+  /// "TECNO", "INFINIX", "Xiaomi"… for brand-specific tips.
+  Future<String> manufacturer() async {
+    if (kIsWeb) return '';
+    return await _methods.invokeMethod<String>('manufacturer').catchError((_) => '') ?? '';
+  }
+
   /// Which of [packages] are installed on this phone.
   Future<Set<String>> installedApps(Iterable<String> packages) async {
     if (kIsWeb) return const {};

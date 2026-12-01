@@ -78,6 +78,9 @@ void main() {
     await t.pumpAndSettle();
     expect(saved, contains('team.opay.pay'));
     await next();
+    // battery savers: optional, never blocks
+    expect(find.text('Keep Eri running'), findsWidgets);
+    await next();
     await t.ensureVisible(find.text('Allow notification access'));
     expect(find.text('Turn on bank alerts'), findsOneWidget);
     expect(find.text('Allow notification access'), findsOneWidget);
