@@ -32,9 +32,10 @@ Use them: `animate` + `choreograph` before writing any motion, `emil-design-eng`
 ## PART A: Setup, research and assets (allowed before 23 Nov; no source code)
 
 A1. Inspiration (Pinterest, via the Chrome browser tools; I am signed in to Pinterest in Chrome).
-    Search boards for: "fintech app dark UI", "scrollytelling landing page", "phone mockup
-    parallax", "bank notification UI", "brutalist sharp corners web design", "electric blue
-    navy website", "African fintech app". Pick the 15–20 strongest references.
+    Start with the pin Fuhad loves: https://www.pinterest.com/pin/622270873558113007/
+    (Ledger animated hero; it is the model for Section 1). Then search boards for: "fintech app light UI", "scrollytelling landing page", "phone mockup
+    parallax", "bank notification UI", "brutalist sharp corners web design", "light minimal
+    website electric blue", "African fintech app". Pick the 15–20 strongest references.
     Write docs/inspo/README.md: for each, the Pinterest URL, one line on what to borrow
     (layout, motion, colour, type), and which landing-page section (1–9 in DESIGN.md) it serves.
     Do NOT download or commit Pinterest images.
@@ -45,10 +46,11 @@ A2. Motion reference. Open https://bloxweb-production.up.railway.app/ in the bro
     we'll translate that into Eri's phone-based sections. Borrow the pattern, never its content.
 
 A3. Visual assets with Google Flow (I am signed in to Google in Chrome; open https://labs.google/fx/tools/flow).
-    Generate, in our palette (navy #171d27, electric blue #3b5bff, white), no text in images:
-    - 2 hero background loops (8s, seamless, abstract blue light trails / depth layers)
-    - 3 stills: an Android phone on a wooden table beside packed orders (nylon bags, tape),
-      a Nigerian online vendor packing clothes at night by ring light, close-up of a hand
+    The site and app are LIGHT-themed. Generate in our palette (off-white #e5eaf2, white,
+    electric blue #3b5bff, ink #0f141d), bright daylight, no text in images:
+    - 2 hero background loops (8s, seamless, soft off-white with electric-blue light trails)
+    - 3 stills: an Android phone on a light wooden table beside packed orders (nylon bags, tape),
+      a Nigerian online vendor packing clothes in a bright room, close-up of a hand
       holding a phone with a glowing notification (screen content blank, we composite UI later)
     - 1 short loop (6–8s): a parcel being taped and labelled, warm light
     Download the best take of each to docs/assets-staging/. Log every prompt, date and

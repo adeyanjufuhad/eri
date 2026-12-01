@@ -6,15 +6,17 @@ Read this file fully before doing anything in this repo.
 
 Eri (from Yoruba *ẹ̀rí*, "proof / evidence / witness") is an Android app for Nigerian social-commerce vendors (Instagram, WhatsApp, TikTok sellers). It:
 
-1. **Reads bank credit/debit alerts** on the vendor's own phone (Android NotificationListenerService), across every bank.
+1. **Reads bank credit/debit alerts** on the vendor's own phone (Android NotificationListenerService), only from the bank apps the vendor picks in Settings. No other app is read (no chat apps, no SMS).
 2. **Logs sales automatically**: matches each credit to an order or product (order code → expected payment → narration → amount combination → one-tap confirm), reduces stock, records profit.
-3. **Catches fake payments**: watches (opt-in) WhatsApp/Instagram message previews for "I've paid" claims and warns when no matching money arrives; checks shared receipt screenshots against real credits.
-4. **Keeps the books**: daily/weekly P&L from real money, with debit alerts classified as expenses.
+3. **Catches fake payments**: checks shared receipt screenshots against real credits. (WhatsApp/Instagram "I've paid" claim watching was removed on 30 Nov 2026 at Fuhad's request: Eri never reads chat apps.)
+4. **Keeps the books**: daily/weekly/monthly P&L from real money, with debit alerts classified as expenses.
 5. **Canary network**: fingerprints of caught fakes (hashes only) warn other Eri vendors.
 
 Tagline: **Proof, not screenshots.**
 
-Built for the **Mavuly Hackathon 2026** (build window 23–29 Nov 2026, submit by 11:59 PM WAT 29 Nov).
+Built for the **Mavuly Hackathon 2026**. **Extended (30 Nov 2026):** submissions close **11:59 PM Sun 6 Dec 2026**, winners announced 10 Dec. (Original window was 23–29 Nov; Mavuly's new brief says "build starts 30 November".)
+
+Judging: understood within 30 seconds, working core features, user testing, market appeal, focused scope. Track: solving a clear user problem. Submit: project details, a **public GitHub repo**, and a **3–5 minute demo video** (no app-store publishing needed). Prizes: ₦250k / ₦150k / ₦100k, plus possible launch support.
 
 ## Repo layout
 
@@ -28,7 +30,7 @@ Built for the **Mavuly Hackathon 2026** (build window 23–29 Nov 2026, submit b
 
 ## Hard rules
 
-1. **Branch:** work on `frontend`. Never commit to `main` directly. Final merge happens on Day 7.
+1. **Branch:** work on `frontend`. Never commit to `main` directly. Final merge happens before submission (by 6 Dec).
 2. **Build window:** no app or landing-page source code may be committed before **Mon 23 Nov 2026**. Docs/assets are fine.
 3. **Commits:** do **not** add any `Co-authored-by: Claude` / `Co-Authored-By` trailer to commit messages. Small, frequent commits with clear messages.
 4. **Privacy:** raw notification text and chat previews **never leave the device**. Sync only parsed fields + `raw_hash`. API keys live in Supabase Edge Function secrets, never in the app or the web bundle.
@@ -47,7 +49,8 @@ Built for the **Mavuly Hackathon 2026** (build window 23–29 Nov 2026, submit b
 
 ## Design
 
-- Follow `docs/DESIGN.md` exactly: sharp corners (`--radius: 0`), navy + electric blue `#3b5bff`, Lexend display, Inter body, verdict colours (landed / not-received / suspicious).
+- **Light theme** for both the app and the website (light tokens are the default; dark only for the footer band).
+- Follow `docs/DESIGN.md` exactly: sharp corners (`--radius: 0`), off-white `#e5eaf2` / white surfaces + electric blue `#3b5bff`, Lexend display, Inter body, verdict colours (landed / not-received / suspicious).
 - Before writing any animation, read `.claude/skills/animate/SKILL.md` and `.claude/skills/choreograph/SKILL.md`. For polish, `emil-design-eng`. After a section is done, run `review-animations`. For Flutter motion, apply the same principles (curves, durations, interruptibility) even though `animate-expo` targets React Native.
 - Respect `prefers-reduced-motion` (web) and `MediaQuery.disableAnimations` (Flutter).
 
