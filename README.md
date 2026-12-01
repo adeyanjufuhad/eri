@@ -21,6 +21,8 @@ Planning docs are in [`/docs`](docs); day-by-day notes in [`docs/PROGRESS.md`](d
 
 ## Try it
 
+**Download:** [eri.apk for Android](https://github.com/adeyanjufuhad/eri/releases/latest/download/eri.apk) (Android 7+) · **Website:** https://eri-zeta.vercel.app
+
 **The app (Android).** Install Flutter (stable), plug in an Android phone with USB debugging on, then:
 
 ```sh
