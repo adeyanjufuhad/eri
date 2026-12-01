@@ -6,6 +6,7 @@ import { HandPhone } from "@/components/phone";
 import { AlertCard, type Alert } from "@/components/alert-card";
 import TiltedCard from "@/components/reactbits/TiltedCard";
 import { naira } from "@/lib/naira";
+import { APK_URL } from "@/lib/download";
 
 // The problem and the answer, either side of the phone: a "paid" screenshot from chat that never turned into
 // money, and a real bank alert that did. Demo data only (same people as §4 and §5).
@@ -85,10 +86,10 @@ export function Hero() {
           </p>
           <div data-enter="ctas" className="mt-7 flex justify-center gap-3">
             <a
-              href="#waitlist"
+              href={APK_URL}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
             >
-              Join the waitlist
+              Download for Android
             </a>
             <a
               href="#how"
