@@ -34,6 +34,7 @@ Instagram, WhatsApp and TikTok vendors in Nigeria sell through chat. A buyer say
 | **Shows the buyer's description** | Every alert shows what the buyer typed on the transfer, or says there was none. |
 | **Catches fake receipts** | Share a payment screenshot to Eri: it reads it **on the phone** (OCR) and compares it with the money that really landed: **Landed ✓**, **Not received ✕** or **Looks edited** ("₦4,500 → ₦45,000"). |
 | **Keeps the books** | Today, this week and this month from real money: sales, cost of goods, delivery fees, expenses (debit alerts, auto-classified: dispatch, ads, data, rent…), net profit. |
+| **Your books follow you** | Sign in with email and password. Products, stock, orders, sales and expenses are backed up to your account automatically, so a new or lost phone gets everything back. |
 | **Warns other vendors** | The **Canary network**: when a vendor catches a fake, they can warn others with one tap. Only one-way fingerprints are shared, never names, pictures or messages. |
 
 Every choice can be undone (a mis-tap never costs a sale or stock), and everything works offline.
@@ -60,21 +61,27 @@ flowchart LR
             OCR["Receipt check<br/>ML Kit OCR on device"]
             DB[("SQLite (drift)<br/>alerts · products · orders<br/>sales · expenses")]
             UI["Screens<br/>Today · Books · Products<br/>Orders · Settings"]
+            Account["Account + backup<br/>email sign-in · snapshot<br/>after changes / on pause"]
         end
         Banks -- "notification" --> Listener --> Queue --> Ingest --> Parser --> Matcher --> DB
         DB --> Books --> UI
         DB --> UI
         Share["Receipt screenshot<br/>(Share → Eri)"] --> OCR --> DB
         Keep -.-> Listener
+        DB <--> Account
     end
 
     subgraph Cloud["☁️ Cloud (no personal data)"]
+        Auth["Neon Auth<br/>email + password<br/>7-day session → 15-min token"]
+        Backups[("Vendor backups<br/>Neon Postgres + Data API<br/>RLS: each vendor's own row only")]
         Canary[("Canary network<br/>Neon Postgres + Data API<br/>RLS: insert-only, hashes only")]
         Web["Landing page<br/>Next.js on Vercel"]
         Release["APK download<br/>GitHub Releases"]
     end
 
     OCR -- "SHA-256 fingerprints only" --> Canary
+    Account -- "sign in" --> Auth
+    Account -- "books snapshot (no alert text)" --> Backups
     Web -- "Download for Android" --> Release
 ```
 
@@ -119,7 +126,8 @@ sequenceDiagram
 - **The full alert text never leaves the phone**, and is deleted after 7 days. Eri keeps the parsed fields (amount, sender, note, time) plus a one-way hash to avoid double counting.
 - **Receipt screenshots are read on the phone** (Google ML Kit, offline). The image is never stored or uploaded.
 - **Canary** shares only SHA-256 fingerprints (normalised sender name, screenshot bytes). The database denies reads; guests can only insert; counts come from a server function.
-- **No bank login, ever.** No passwords, no PINs, no account access.
+- **Backups hold the books, not the alerts.** Signed-in vendors' products, stock, orders, sales, expenses and the parsed fields of each alert (amount, sender, description, time) are backed up to their own row; row-level security means no one else, not even another signed-in vendor, can read it (tested: guests get 403, no token gets 401). The full alert text, the bank login and chats are never part of it. Signing out backs up first, then clears the phone.
+- **No bank login, ever.** No bank passwords, no PINs, no account access. (Eri's own email sign-in is only for the backup.)
 - **Money is integer kobo everywhere**, formatted as ₦ only on screen, so totals never drift.
 
 ## Built and tested on a real phone
@@ -133,7 +141,7 @@ Notification features were checked on a real Tecno phone with real transfers, no
 
 | | |
 |---|---|
-| Automated tests | **99** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
+| Automated tests | **108** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
 | Static analysis | `flutter analyze`: no issues |
 | Code | ~7,200 lines of Dart (app), ~4,400 of TypeScript/TSX (site), native Kotlin listener |
 | Release | APK on GitHub Releases: `eri.apk` (arm64, 32 MB), `eri-older-phones.apk` (32-bit, 26 MB) |
@@ -152,7 +160,7 @@ Notification features were checked on a real Tecno phone with real transfers, no
 |---|---|
 | App | Flutter (Dart 3), Riverpod, go_router, drift (SQLite), Google ML Kit text recognition |
 | Android | Kotlin `NotificationListenerService` + MethodChannel/EventChannel, share intent for receipts |
-| Cloud | Neon Postgres + Data API with row-level security, Neon Auth guest tokens (Canary only) |
+| Cloud | Neon Postgres + Data API with row-level security; Neon Auth (email + password for backups, anonymous guest tokens for Canary) |
 | Website | Next.js (App Router), TypeScript, Tailwind v4, GSAP + ScrollTrigger, Motion, Lenis, on Vercel |
 | Delivery | GitHub Releases (APK), Vercel (site, deploys from `main`) |
 
@@ -166,12 +174,12 @@ Notification features were checked on a real Tecno phone with real transfers, no
 | 27 Nov | Books (daily / weekly P&L), real-phone test passed (3 bank-format bugs found and fixed), React Bits components, liquid-glass nav, logo |
 | 30 Nov | Bank apps only (no SMS, no chat apps) with a picker; micro-interactions (springs, toast with Undo fuse, Status Mark) |
 | 1 Dec | Monthly books, buyer's description on every alert, bank picker in onboarding, Eri's own component kit, website live with app download, release APK, battery-saver protection |
+| 2 Dec | Sign in with email + automatic cloud backup and restore (Neon Auth + RLS), architecture docs |
 
 Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md) · Data model: [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · Design: [`docs/DESIGN.md`](docs/DESIGN.md)
 
 ## Roadmap
 
-- **Sign in with email + cloud backup**, so a new phone gets the books back (in progress).
 - **More banks**: First Bank, Wema/ALAT, Fidelity, FCMB, Sterling, Union, Stanbic, Ecobank, Polaris, Providus, Carbon, FairMoney (each needs a real alert to test against).
 - **Eri Score**: a verified sales record a vendor can put in their bio, built from real alerts and deliveries; the start of credit for vendors who were never on paper.
 
@@ -180,7 +188,7 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 **Download:** [eri.apk for Android](https://github.com/adeyanjufuhad/eri/releases/latest/download/eri.apk) (Android 7+) · **Website:** https://eri-zeta.vercel.app
 
 1. Install the APK (your phone will ask to allow installs from your browser; that's normal outside the Play Store).
-2. Pick the bank apps you get paid into, let Eri run in the background, and allow notification access.
+2. Create your account (email + password), pick the bank apps you get paid into, let Eri run in the background, and allow notification access.
 3. Send ₦100 between two of your own accounts and watch it land on **Today**.
 
 **Run from source.** Install Flutter (stable), plug in an Android phone with USB debugging on:
@@ -189,7 +197,7 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 cd app
 flutter pub get
 flutter run        # debug builds add Demo shop + Simulate alert in the alert log (receipt icon, top right)
-flutter test       # 99 tests
+flutter test       # 108 tests
 ```
 
 **The website.** `cd web && npm install && npm run dev`, then open http://localhost:3000.

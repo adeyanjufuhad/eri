@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/data/db.dart';
+import 'package:eri/features/account_screen.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/expenses.dart';
 import 'package:eri/parsing/bank_alert.dart' show banks;
@@ -24,6 +25,8 @@ class SettingsSheet extends ConsumerWidget {
       children: [
         const SheetHeader('Settings'),
         const SizedBox(height: 16),
+        const AccountCard(),
+        const SizedBox(height: 12),
         const BankAppsCard(),
         const SizedBox(height: 12),
         const KeepRunningCard(),
