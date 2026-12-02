@@ -107,7 +107,7 @@ export function AlertLands() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
-            <SectionTag step="Step 1">Sees every payment</SectionTag>
+            <SectionTag step={1}>Sees every payment</SectionTag>
             <h2
               id="alert-lands-title"
               className={`mt-5 ${h2Class}`}

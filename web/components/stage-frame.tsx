@@ -1,16 +1,18 @@
-// Shared look for every section after the hero, so the page reads as one calm system:
-// a pill eyebrow that says where you are in the story (the problem, step 1–3, privacy) and one heading style.
-// Round 3 (22 Nov) dropped the crosshair frame and faint grid that used to sit behind each section.
+import { AsoOkeStripe } from "@/components/african";
 
-export function SectionTag({ step, children }: { step?: string; children: React.ReactNode }) {
+// Shared look for every section after the hero: a quiet editorial marker (the step number in the display face, a
+// short aso-oke woven tick, then the label), not a pill with a dot. One heading style for all sections.
+
+export function SectionTag({ step, children }: { step?: number; children: React.ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-xs font-medium text-muted-foreground shadow-soft sm:text-[13px]">
-      {step ? (
-        <span className="rounded-full bg-primary px-2.5 py-0.5 font-semibold text-primary-foreground">{step}</span>
-      ) : (
-        <span className="ml-1.5 size-1.5 rounded-full bg-primary" aria-hidden />
+    <p className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
+      {step !== undefined && (
+        <span className="font-display text-base font-semibold text-foreground tabular">
+          {String(step).padStart(2, "0")}
+        </span>
       )}
-      {children}
+      <AsoOkeStripe className="h-1.5 w-8 rounded-[2px]" />
+      <span>{children}</span>
     </p>
   );
 }

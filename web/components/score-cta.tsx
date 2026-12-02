@@ -5,6 +5,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { h2Class } from "@/components/stage-frame";
 import { Wordmark } from "@/components/logo";
 import { APK_NOTE, APK_URL } from "@/lib/download";
+import { AsoOkeStripe } from "@/components/african";
 
 // §9: the download, and what it does today (payments log themselves, books backed up to the vendor's account).
 // Beside it, a clearly labelled "Coming soon" teaser: a bio link morphs into the verified Eri Score page (scrubbed).
@@ -70,9 +71,12 @@ export function ScoreCta() {
           </div>
 
           <figure className="mx-auto">
-          <figcaption className="mb-3 flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground max-md:scale-[0.9]">
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-semibold text-primary">Coming soon</span>
-            Eri Score: a verified sales record for your bio
+          <figcaption className="mb-3 flex items-center justify-center gap-2.5 text-[13px] text-muted-foreground max-md:scale-[0.9]">
+            <AsoOkeStripe className="h-1.5 w-6 shrink-0 rounded-[2px]" />
+            <span>
+              <span className="font-semibold text-foreground">Coming soon:</span> Eri Score, a verified sales record
+              for your bio
+            </span>
           </figcaption>
           <div className="relative mx-auto h-[420px] w-[300px] max-md:-mb-[118px] max-md:origin-top max-md:scale-[0.72] sm:w-[320px] [@media(prefers-reduced-motion:reduce)]:h-auto">
             {/* the bio */}

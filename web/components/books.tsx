@@ -75,7 +75,7 @@ export function Books() {
     <section ref={root} id="books" className="pin h-[300vh]" aria-labelledby="books-title">
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto w-full max-w-6xl">
-          <SectionTag step="Step 4">Keeps your books</SectionTag>
+          <SectionTag step={4}>Keeps your books</SectionTag>
           <h2 id="books-title" className={`mt-5 ${h2Class}`}>
             The books <br className="md:hidden" />
             write themselves.

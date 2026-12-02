@@ -101,7 +101,7 @@ export function FakeCheck() {
     <section ref={root} id="fakes" className="pin h-[420vh]" aria-labelledby="fake-check-title">
       <div className="stage flex items-center px-4 pt-16 sm:px-8">
         <div className="mx-auto w-full max-w-5xl">
-          <SectionTag step="Step 2">Catches fake receipts</SectionTag>
+          <SectionTag step={2}>Catches fake receipts</SectionTag>
           <h2
             id="fake-check-title"
             className={`mt-5 ${h2Class} short:mt-3 short:text-[clamp(1.75rem,3.6vw,2.75rem)]`}

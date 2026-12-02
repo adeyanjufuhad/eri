@@ -119,7 +119,7 @@ export function Canary() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_auto] md:gap-12">
           <div>
-            <SectionTag step="Step 3">Warns other sellers</SectionTag>
+            <SectionTag step={3}>Warns other sellers</SectionTag>
             <h2
               id="canary-title"
               className={`mt-5 ${h2Class}`}
@@ -133,79 +133,10 @@ export function Canary() {
               and the scammer&rsquo;s name, never the picture and never your chats. The next seller that scammer tries
               is warned before they send the goods.
             </p>
-            <div className="mt-6 hidden max-w-md grid-cols-3 gap-2 md:grid">
-              {[
-                ["0", "pictures shared"],
-                ["0", "names or phone numbers shown"],
-                ["1", "warning per phone, so nobody can fake the count"],
-              ].map(([k, v]) => (
-                <div key={v} className="rounded-2xl bg-card p-3.5 shadow-soft">
-                  <p className="font-display text-xl font-semibold tracking-[-0.03em]">{k}</p>
-                  <p className="text-xs text-muted-foreground">{v}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[520px] md:w-[520px]">
-            <svg viewBox="0 0 500 410" className="w-full" role="img" aria-label="Map of Nigeria with Eri vendors">
-              <g fill="var(--foreground)" opacity="0.3">
-                <path d={DOTS_PATH} />
-              </g>
-
-              {REACHED.map((c) => (
-                <path
-                  key={c.name}
-                  data-arc
-                  d={arc(c)}
-                  fill="none"
-                  stroke="var(--primary)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset="0"
-                />
-              ))}
-
-              {[...OTHERS, ...REACHED].map((c) => {
-                const [x, y] = px(c.lon, c.lat);
-                return <circle key={c.name} data-vendor cx={x} cy={y} r="4.5" fill="var(--foreground)" />;
-              })}
-              {REACHED.map((c) => {
-                const [x, y] = px(c.lon, c.lat);
-                return (
-                  <circle key={c.name} data-hit cx={x} cy={y} r="9" fill="none" stroke="var(--suspicious)" strokeWidth="2" />
-                );
-              })}
-
-              {/* Lagos: the catch */}
-              <circle data-ping cx={sx} cy={sy} r="26" fill="none" stroke="var(--not-received)" strokeWidth="2" opacity="0" />
-              <circle cx={sx} cy={sy} r="6.5" fill="var(--not-received)" />
-              <g data-catch>
-                <rect x={sx - 6} y={sy + 12} width="140" height="24" rx="12" fill="var(--not-received)" />
-                <text x={sx + 5} y={sy + 28} fill="#fff" fontSize="11" fontWeight="600" fontFamily="var(--font-inter)">
-                  ✕ Fake caught · Lagos
-                </text>
-              </g>
-              <g data-hash>
-                <text x={sx - 6} y={sy + 50} fill="var(--muted-foreground)" fontSize="10.5" fontFamily="var(--font-inter)">
-                  Warning sent · no picture, no names
-                </text>
-              </g>
-            </svg>
-
-            <div
-              data-warn
-              className="absolute w-[230px] rounded-2xl border-2 border-suspicious bg-card p-3 shadow-lift max-sm:w-[180px]"
-              style={{ left: `${((ax + 16) / 500) * 100}%`, top: `${((ay - 14) / 410) * 100}%` }}
-            >
-              <p className="text-[11px] text-muted-foreground">Abuja seller · checking a receipt</p>
-              <p className="mt-0.5 text-[12px] font-semibold">Tunde Bakare: edited ₦45,000 receipt</p>
-              <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-suspicious">
-                <span aria-hidden>⚠</span> 3 Eri sellers flagged this person this week
-              </p>
-            </div>
+            <p className="mt-6 hidden max-w-md text-sm font-medium md:block">
+              No pictures shared. No names or phone numbers shown. One warning per phone, so nobody can fake the
+              count.
+            </p>
           </div>
         </div>
       </div>

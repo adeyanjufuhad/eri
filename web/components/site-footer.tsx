@@ -6,26 +6,15 @@ import { Wordmark } from "@/components/logo";
 import { APK_URL } from "@/lib/download";
 import { AdirePattern, AsoOkeStripe } from "@/components/african";
 
-const columns: { title: string; links: [string, string][] }[] = [
-  {
-    title: "Product",
-    links: [
-      ["#how", "The problem"],
-      ["#sale", "Sales that write themselves"],
-      ["#fakes", "Fake receipt check"],
-      ["#books", "Books and stock"],
-    ],
-  },
-  {
-    title: "Trust",
-    links: [
-      ["#canary", "Warn other sellers"],
-      ["#privacy", "Your privacy"],
-      ["#download", "Download the app"],
-    ],
-  },
+const links: [string, string][] = [
+  ["#how", "The problem"],
+  ["#sale", "How it works"],
+  ["#fakes", "Fake receipts"],
+  ["#canary", "Warn other sellers"],
+  ["#books", "Books"],
+  ["#privacy", "Your privacy"],
 ];
-const banks = ["GTBank", "OPay", "Moniepoint", "Kuda"];
+const banks = ["GTBank", "OPay", "Moniepoint", "Kuda", "PalmPay", "Zenith", "UBA", "Access"];
 
 // The closing band: the one dark surface on the page (--footer). Last call to action, every section one
 // click away, and a giant wordmark that rises into place as the footer scrolls in (scrubbed; static for
@@ -58,12 +47,6 @@ export function SiteFooter() {
       <AsoOkeStripe className="absolute inset-x-0 top-0 h-2" />
       {/* adire, faint on the dark band */}
       <AdirePattern id="adire-footer" tile={104} className="absolute inset-0 -z-10 text-white/[0.045]" />
-      {/* a soft blue bloom where the light page meets the dark band */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_100%_at_50%_0%,rgb(59_91_255/0.28),transparent_70%)]"
-      />
-
       <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-8 sm:pt-28">
         {/* last call */}
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end md:justify-between">
@@ -72,7 +55,7 @@ export function SiteFooter() {
             <br />
             to <span className="text-[#8a95ff]">screenshots.</span>
           </h2>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <a
               href={APK_URL}
               className="rounded-full bg-primary px-6 py-3.5 text-center text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
@@ -81,46 +64,34 @@ export function SiteFooter() {
             </a>
             <a
               href="#how"
-              className="rounded-full border border-white/25 px-6 py-3.5 text-center text-sm font-semibold text-white transition-[border-color,transform] duration-150 ease-out hover:border-white active:scale-[0.97]"
+              className="px-2 py-3.5 text-center text-sm font-semibold text-white/80 underline decoration-white/25 underline-offset-4 transition-colors duration-150 ease-out hover:text-white hover:decoration-white"
             >
               See how it works
             </a>
           </div>
         </div>
 
-        {/* columns */}
-        <div className="grid gap-10 py-14 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        {/* brand, one row of links, the banks Eri reads */}
+        <div className="grid gap-10 py-14 md:grid-cols-[1.2fr_1fr] md:items-end">
           <div>
             <Wordmark className="h-8 w-auto text-white" />
-            <p className="mt-4 max-w-xs text-sm text-white/60">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
               Proof, not screenshots. Eri reads the bank alerts on your Android phone and keeps your books honest.
               Built for Nigerian sellers on Instagram, WhatsApp and TikTok.
             </p>
-          </div>
-          {columns.map((c) => (
-            <div key={c.title}>
-              <p className="text-sm font-medium text-white/45">{c.title}</p>
-              <ul className="mt-4 space-y-2.5">
-                {c.links.map(([href, label]) => (
-                  <li key={href}>
-                    <a href={href} className="text-sm text-white/75 transition-colors duration-150 ease-out hover:text-white">
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <div>
-            <p className="text-sm font-medium text-white/45">Reads alerts from</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {banks.map((b) => (
-                <li key={b} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/80">
-                  {b}
-                </li>
+            <nav aria-label="Footer" className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+              {links.map(([href, label]) => (
+                <a key={href} href={href} className="text-sm text-white/75 transition-colors duration-150 ease-out hover:text-white">
+                  {label}
+                </a>
               ))}
-              <li className="px-1 py-1 text-xs text-white/50">+ more soon</li>
-            </ul>
+            </nav>
+          </div>
+          <div>
+            <p className="text-sm text-white/45">Reads alerts from</p>
+            <p className="mt-2 text-sm text-white/80">
+              {banks.join(" · ")} <span className="text-white/45">and more soon</span>
+            </p>
           </div>
         </div>
 

@@ -77,9 +77,9 @@ export function Hero() {
         <div data-layer="copy" className="relative z-10 px-5 pt-6 text-center sm:pt-10">
           <p
             data-enter="headline"
-            className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3.5 text-xs font-semibold shadow-soft sm:text-[13px]"
+            className="mx-auto mb-5 inline-flex items-center gap-2.5 text-[13px] font-semibold text-muted-foreground"
           >
-            <AsoOkeStripe className="h-5 w-9 shrink-0 rounded-full" />
+            <AsoOkeStripe className="h-1.5 w-8 shrink-0 rounded-[2px]" />
             Built for Nigerian sellers
           </p>
           <h1
@@ -92,7 +92,7 @@ export function Hero() {
             “I don pay, check am.” Some of those screenshots are fake. Eri reads the real bank alerts on your Android
             phone, writes down every sale for you, and tells you when the money never came.
           </p>
-          <div data-enter="ctas" className="mt-7 flex justify-center gap-3">
+          <div data-enter="ctas" className="mt-7 flex items-center justify-center gap-5">
             <a
               href={APK_URL}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
@@ -101,9 +101,9 @@ export function Hero() {
             </a>
             <a
               href="#how"
-              className="glass rounded-full px-6 py-3 text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold underline decoration-foreground/25 underline-offset-4 transition-[text-decoration-color] duration-150 ease-out hover:decoration-foreground"
             >
-              See how it works
+              See how it works <span aria-hidden>↓</span>
             </a>
           </div>
         </div>
