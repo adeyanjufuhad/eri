@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { SectionTag, h2Class } from "@/components/stage-frame";
+import { Reveal } from "@/components/reveal";
 
 // ── map ─────────────────────────────────────────────────────────────────────
 // Simplified Nigeria border (lon, lat), good enough for a dotted silhouette. Not for navigation.
@@ -119,6 +120,7 @@ export function Canary() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_auto] md:gap-12">
           <div>
+            <Reveal group>
             <SectionTag step={3}>Warns other sellers</SectionTag>
             <h2
               id="canary-title"
@@ -137,6 +139,7 @@ export function Canary() {
               No pictures shared. No names or phone numbers shown. One warning per phone, so nobody can fake the
               count.
             </p>
+            </Reveal>
           </div>
 
           <div className="relative mx-auto w-full max-w-[520px] md:w-[520px]">

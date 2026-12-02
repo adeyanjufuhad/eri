@@ -1,4 +1,5 @@
 import { SectionTag, h2Class } from "@/components/stage-frame";
+import { Reveal } from "@/components/reveal";
 
 // §8: what stays on the phone vs what's backed up to the seller's account, in plain words (no field names, no
 // "hashes"). Mirrors docs/DATA_MODEL.md: raw alert text never leaves; the backup holds the parsed fields only.
@@ -20,6 +21,7 @@ export function Privacy() {
   return (
     <section id="privacy" className="relative px-5 py-28 sm:px-8 sm:py-40" aria-labelledby="privacy-title">
       <div className="mx-auto w-full max-w-6xl">
+        <Reveal group>
         <SectionTag>Your privacy</SectionTag>
         <h2 id="privacy-title" className={`mt-5 max-w-3xl ${h2Class}`}>
           Your bank messages stay on your phone.
@@ -28,8 +30,9 @@ export function Privacy() {
           Eri reads your alerts right there on your phone. Only what your books need is backed up to your account,
           so a new phone gets your sales back. Nothing else goes anywhere.
         </p>
+        </Reveal>
 
-        <div className="mt-12 grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-0">
+        <Reveal group className="mt-12 grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-0">
           {/* inside the phone */}
           <div className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
             <p className="text-sm font-semibold">Stays on your phone</p>
@@ -71,7 +74,7 @@ export function Privacy() {
               and nobody else can open your backup.
             </p>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

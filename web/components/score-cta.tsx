@@ -6,6 +6,7 @@ import { h2Class } from "@/components/stage-frame";
 import { Wordmark } from "@/components/logo";
 import { APK_NOTE, APK_URL } from "@/lib/download";
 import { AsoOkeStripe } from "@/components/african";
+import { Reveal } from "@/components/reveal";
 
 // §9: the download, and what it does today (payments log themselves, books backed up to the vendor's account).
 // Beside it, a clearly labelled "Coming soon" teaser: a bio link morphs into the verified Eri Score page (scrubbed).
@@ -42,7 +43,7 @@ export function ScoreCta() {
     <section ref={root} id="download" className="pin h-[220vh]" aria-labelledby="score-title">
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
-          <div>
+          <Reveal group>
             <h2 id="score-title" className={h2Class}>
               Get Eri.
               <br />
@@ -68,7 +69,7 @@ export function ScoreCta() {
                 outside the Play Store.
               </p>
             </div>
-          </div>
+          </Reveal>
 
           <figure className="mx-auto">
           <figcaption className="mb-3 flex items-center justify-center gap-2.5 text-[13px] text-muted-foreground max-md:scale-[0.9]">

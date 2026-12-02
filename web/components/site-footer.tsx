@@ -5,6 +5,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { Wordmark } from "@/components/logo";
 import { APK_URL } from "@/lib/download";
 import { AdirePattern, AsoOkeStripe } from "@/components/african";
+import { Reveal } from "@/components/reveal";
 
 const links: [string, string][] = [
   ["#how", "The problem"],
@@ -49,7 +50,7 @@ export function SiteFooter() {
       <AdirePattern id="adire-footer" tile={104} className="absolute inset-0 -z-10 text-white/[0.045]" />
       <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-8 sm:pt-28">
         {/* last call */}
-        <div className="flex flex-col gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end md:justify-between">
+        <Reveal group className="flex flex-col gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end md:justify-between">
           <h2 className="max-w-2xl font-display text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
             Stop shipping
             <br />
@@ -69,7 +70,7 @@ export function SiteFooter() {
               See how it works
             </a>
           </div>
-        </div>
+        </Reveal>
 
         {/* brand, one row of links, the banks Eri reads */}
         <div className="grid gap-10 py-14 md:grid-cols-[1.2fr_1fr] md:items-end">

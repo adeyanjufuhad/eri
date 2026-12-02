@@ -6,6 +6,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import CountUp from "@/components/reactbits/CountUp";
 import { StackedBars } from "@/components/bencho/StackedBars";
 import { SectionTag, h2Class } from "@/components/stage-frame";
+import { Reveal } from "@/components/reveal";
 
 // This week, in kobo (the chart's daily data adds up to the same numbers): sales − cost − expenses = net.
 const SALES = 41_200_000;
@@ -75,11 +76,13 @@ export function Books() {
     <section ref={root} id="books" className="pin h-[300vh]" aria-labelledby="books-title">
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto w-full max-w-6xl">
+          <Reveal group>
           <SectionTag step={4}>Keeps your books</SectionTag>
           <h2 id="books-title" className={`mt-5 ${h2Class}`}>
             The books <br className="md:hidden" />
             write themselves.
           </h2>
+          </Reveal>
 
           {/* two surfaces side by side, same height, tops aligned: the week's P&L and the chart */}
           <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-[1fr_auto] md:gap-6">
