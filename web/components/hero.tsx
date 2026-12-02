@@ -7,6 +7,7 @@ import { AlertCard, type Alert } from "@/components/alert-card";
 import TiltedCard from "@/components/reactbits/TiltedCard";
 import { naira } from "@/lib/naira";
 import { APK_URL } from "@/lib/download";
+import { AdirePattern, AsoOkeStripe } from "@/components/african";
 
 // The problem and the answer, either side of the phone: a "paid" screenshot from chat that never turned into
 // money, and a real bank alert that did. Demo data only (same people as §4 and §5).
@@ -73,7 +74,14 @@ export function Hero() {
         {/* spacer for the fixed site nav (components/site-nav.tsx) */}
         <div className="h-16 shrink-0" aria-hidden />
 
-        <div data-layer="copy" className="relative z-10 px-5 pt-8 text-center sm:pt-12">
+        <div data-layer="copy" className="relative z-10 px-5 pt-6 text-center sm:pt-10">
+          <p
+            data-enter="headline"
+            className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3.5 text-xs font-semibold shadow-soft sm:text-[13px]"
+          >
+            <AsoOkeStripe className="h-5 w-9 shrink-0 rounded-full" />
+            Built for Nigerian sellers
+          </p>
           <h1
             data-enter="headline"
             className="font-display text-[clamp(2.6rem,6.4vw,5.5rem)] font-semibold leading-[1] tracking-[-0.035em]"
@@ -81,8 +89,8 @@ export function Hero() {
             Proof, not screenshots.
           </h1>
           <p data-enter="sub" className="mx-auto mt-5 max-w-[36rem] text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]">
-            Customers send fake “I’ve paid” screenshots. Eri reads the real bank alerts on your Android phone, logs
-            every sale on its own, and tells you when the money never came.
+            “I don pay, check am.” Some of those screenshots are fake. Eri reads the real bank alerts on your Android
+            phone, writes down every sale for you, and tells you when the money never came.
           </p>
           <div data-enter="ctas" className="mt-7 flex justify-center gap-3">
             <a
@@ -104,6 +112,12 @@ export function Hero() {
           {/* the stage: one rounded blue surface */}
           <div data-layer="grid" className="absolute inset-x-3 -bottom-[30vh] top-[72px] overflow-hidden rounded-[28px] sm:inset-x-8 sm:rounded-[40px]">
             <div className="grid-stage absolute inset-0" />
+            {/* adire: the indigo cloth's hand-drawn motifs, fading toward the bottom */}
+            <AdirePattern
+              id="adire-hero"
+              tile={88}
+              className="absolute inset-0 text-white/[0.16] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_80%)]"
+            />
           </div>
 
           {/* centred on the phone screen, not the image: the wrist sits off to the right and runs out of the stage */}

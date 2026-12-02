@@ -33,7 +33,7 @@ const LIFT = 2; // air between the baseline and the bars either side of it
 const TIP_W = 132;
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 34 };
 
-const CATS = ["Profit", "Cost of goods", "Expenses"] as const;
+const CATS = ["Profit", "Goods cost", "Money spent"] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LAST = Date.UTC(2026, 10, 21); // the last day shown, Nov 21
 const DAY_MS = 86400000;

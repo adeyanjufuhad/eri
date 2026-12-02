@@ -15,8 +15,8 @@ const NET = SALES - COST - EXPENSES; // 8,210,000 kobo = ₦82,100
 
 const rows = [
   { label: "Sales", kobo: SALES, note: "23 real payments" },
-  { label: "Cost of goods", kobo: COST, note: "from your product costs" },
-  { label: "Expenses", kobo: EXPENSES, note: "debit alerts: dispatch, ads, data" },
+  { label: "What the goods cost you", kobo: COST, note: "from your product prices" },
+  { label: "Money spent", kobo: EXPENSES, note: "delivery, adverts, data" },
 ];
 
 // §6: the week's P&L. Bencho's Stacked bars grows in when seen (hover any day for its breakdown);
@@ -75,7 +75,7 @@ export function Books() {
     <section ref={root} id="books" className="pin h-[300vh]" aria-labelledby="books-title">
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto w-full max-w-6xl">
-          <SectionTag step="Step 3">Keeps your books</SectionTag>
+          <SectionTag step="Step 4">Keeps your books</SectionTag>
           <h2 id="books-title" className={`mt-5 ${h2Class}`}>
             The books <br className="md:hidden" />
             write themselves.
@@ -95,7 +95,7 @@ export function Books() {
                   </div>
                 ))}
                 <div className="flex items-baseline justify-between gap-4 pt-4 pb-1">
-                  <dt className="font-display text-lg font-semibold tracking-[-0.02em]">Net profit</dt>
+                  <dt className="font-display text-lg font-semibold tracking-[-0.02em]">Your profit</dt>
                   <dd className="font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-none tracking-[-0.03em] text-landed tabular">
                     {count(NET)}
                   </dd>

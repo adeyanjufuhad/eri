@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* short laptop screens: pinned stages compact so nothing gets clipped */
+@custom-variant short (@media (max-height: 760px));
+
 /* Tokens from docs/DESIGN.md. Light is the default; .dark is only for the footer band. */
 :root {
   /* Radius (Round 3, 22 Nov): soft geometry. Default card radius; the scale lives in @theme below as
@@ -135,13 +138,10 @@ html.lenis body {
 }
 
 .grid-stage {
-  /* the hero stage: electric blue with a soft white grid that fades toward the bottom, and a light bloom up top */
+  /* the hero stage: electric blue with a light bloom up top; the adire pattern (components/african.tsx) sits on it */
   background-color: var(--primary);
-  background-image:
-    radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.28), transparent 70%),
-    linear-gradient(to right, rgb(255 255 255 / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.12) 1px, transparent 1px);
-  background-size: 100% 100%, 56px 56px, 56px 56px;
+  background-image: radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.28), transparent 70%);
+  background-size: 100% 100%;
   background-position: center top;
 }
 

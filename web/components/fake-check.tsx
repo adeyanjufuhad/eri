@@ -27,7 +27,7 @@ const receipts: Receipt[] = [
     session: "000013261121141408123456",
     verdict: "landed",
     stamp: "Landed · 2:14 PM",
-    reasons: [`Matches a real GTBank credit: ${naira(2_500_000)} from CHIOMA OKAFOR at 2:14 PM.`],
+    reasons: [`E don land: ${naira(2_500_000)} from CHIOMA OKAFOR really entered your GTBank at 2:14 PM.`],
   },
   {
     kobo: 4_500_000,
@@ -38,9 +38,9 @@ const receipts: Receipt[] = [
     verdict: "not-received",
     stamp: "Not received",
     reasons: [
-      `No credit of ${naira(4_500_000)} landed in the last 2 hours.`,
-      `Closest real credit: ${naira(450_000)} from TUNDE BAKARE at 2:09 PM.`,
-      `The amount looks edited: ${naira(450_000)} → ${naira(4_500_000)}.`,
+      `No ${naira(4_500_000)} entered your account in the last 2 hours.`,
+      `What really came: ${naira(450_000)} from TUNDE BAKARE at 2:09 PM.`,
+      `Someone changed the amount: ${naira(450_000)} → ${naira(4_500_000)}.`,
     ],
   },
 ];
@@ -104,45 +104,19 @@ export function FakeCheck() {
           <SectionTag step="Step 2">Catches fake receipts</SectionTag>
           <h2
             id="fake-check-title"
-            className={`mt-5 ${h2Class}`}
+            className={`mt-5 ${h2Class} short:mt-3 short:text-[clamp(1.75rem,3.6vw,2.75rem)]`}
           >
             Two receipts.
             <br />
             One is lying.
           </h2>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:860px)]:hidden">
-            Share any receipt into Eri. It checks it against the money that actually landed in your account.
+            Send any receipt screenshot to Eri. It checks it against the money that really entered your account.
           </p>
 
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-6">
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-6 short:mt-4">
             {receipts.map((r) => (
-              <div key={r.from}>
-                <ReceiptCard r={r} />
-                <ul className="mt-3 space-y-1.5 text-[11px] sm:text-sm">
-                  {r.reasons.map((text, i) => (
-                    <li key={text} className="flex gap-2">
-                      <span
-                        className={`mt-[0.45em] size-1.5 shrink-0 rounded-full ${r.verdict === "landed" ? "bg-landed" : "bg-not-received"}`}
-                        aria-hidden
-                      />
-                      {/* invisible copy holds the line's final height so typing never reflows the layout */}
-                      <span className="relative">
-                        <span className="invisible">{text}</span>
-                        {checked && (
-                          <TextType
-                            text={text}
-                            loop={false}
-                            showCursor={false}
-                            typingSpeed={16}
-                            initialDelay={r.verdict === "landed" ? 0 : 300 + i * 1100}
-                            className="!absolute inset-0"
-                          />
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ReceiptCard key={r.from} r={r} checked={checked} />
             ))}
           </div>
         </div>
@@ -151,42 +125,67 @@ export function FakeCheck() {
   );
 }
 
-function ReceiptCard({ r }: { r: Receipt }) {
+function ReceiptCard({ r, checked }: { r: Receipt; checked: boolean }) {
   const bad = r.verdict === "not-received";
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-card p-3 shadow-soft sm:rounded-3xl sm:p-6">
-      <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs">
-        <span className="whitespace-nowrap font-semibold">Transfer receipt</span>
-        <span className="rounded-full bg-landed/10 px-2 py-0.5 font-semibold text-landed">Successful</span>
+    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-soft sm:rounded-3xl">
+      {/* the receipt as the customer sent it */}
+      <div className="p-3 sm:p-6 short:sm:px-5 short:sm:py-4">
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs">
+          <span className="whitespace-nowrap font-semibold">Transfer receipt</span>
+          <span className="rounded-full bg-landed/10 px-2 py-0.5 font-semibold text-landed">Successful</span>
+        </div>
+
+        <p className="mt-3 text-[10px] text-muted-foreground sm:mt-4 sm:text-xs short:sm:mt-3">Amount</p>
+        <p className="relative w-fit font-display text-[22px] font-semibold leading-none tracking-[-0.03em] tabular sm:text-[40px] short:sm:text-[32px]">
+          {naira(r.kobo)}
+          {bad && <span data-edited className="absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-not-received" aria-hidden />}
+        </p>
+
+        <dl className="mt-3 text-[10px] sm:mt-4 sm:text-xs short:sm:mt-3">
+          {[
+            ["From", r.from],
+            ["To", "ADAEZE STORES"],
+            ["Bank", r.bank],
+            ["Date", r.time],
+            ["Session ID", r.session],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3 border-t border-border py-1.5 sm:py-2 short:sm:py-1">
+              <dt className="whitespace-nowrap text-muted-foreground">{k}</dt>
+              <dd className="truncate text-right font-medium tabular">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <p className="mt-3 text-[10px] text-muted-foreground sm:mt-4 sm:text-xs">Amount</p>
-      <p className="relative inline-block font-display text-[22px] font-semibold leading-none tracking-[-0.03em] tabular sm:text-[40px]">
-        {naira(r.kobo)}
-        {bad && <span data-edited className="absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-not-received" aria-hidden />}
-      </p>
+      {/* Eri's check: verdict and the reasons behind it */}
+      <div className={`flex-1 border-t px-3 py-3 sm:px-6 sm:py-5 short:sm:px-5 short:sm:py-3 ${bad ? "border-not-received/15 bg-not-received/[0.04]" : "border-landed/15 bg-landed/[0.04]"}`}>
+        <div
+          data-stamp
+          className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white sm:text-[13px] ${bad ? "bg-not-received" : "bg-landed"}`}
+        >
+          <span aria-hidden>{bad ? "✕" : "✓"}</span>
+          {r.stamp}
+        </div>
 
-      <dl className="mt-3 space-y-1.5 text-[10px] sm:mt-4 sm:space-y-1.5 sm:text-xs">
-        {[
-          ["From", r.from],
-          ["To", "ADAEZE STORES"],
-          ["Bank", r.bank],
-          ["Date", r.time],
-          ["Session ID", r.session],
-        ].map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-3 border-t border-border pt-1.5 sm:pt-2">
-            <dt className="whitespace-nowrap text-muted-foreground">{k}</dt>
-            <dd className="truncate text-right font-medium tabular">{v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div
-        data-stamp
-        className={`mt-3 flex w-fit items-center gap-2 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white sm:mt-5 sm:px-3.5 sm:py-1.5 sm:text-sm ${bad ? "bg-not-received" : "bg-landed"}`}
-      >
-        <span aria-hidden>{bad ? "✕" : "✓"}</span>
-        {r.stamp}
+        <ul className="mt-2.5 space-y-1 text-[11px] leading-snug sm:mt-3 sm:text-sm">
+          {r.reasons.map((text, i) => (
+            // invisible copy and typed copy share one grid cell, so the line is always as tall as the longer of the two
+            <li key={text} className={`grid ${i === 0 ? "text-foreground" : "text-muted-foreground"}`}>
+              <span className="invisible [grid-area:1/1]">{text}</span>
+              {checked && (
+                <TextType
+                  text={text}
+                  loop={false}
+                  showCursor={false}
+                  typingSpeed={16}
+                  initialDelay={bad ? 300 + i * 1100 : 0}
+                  className="[grid-area:1/1]"
+                />
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* the scan: a tinted band whose bottom edge is the scan line, travelling top to bottom */}

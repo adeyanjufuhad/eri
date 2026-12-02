@@ -4,13 +4,14 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Wordmark } from "@/components/logo";
 import { APK_URL } from "@/lib/download";
+import { AdirePattern, AsoOkeStripe } from "@/components/african";
 
 const columns: { title: string; links: [string, string][] }[] = [
   {
     title: "Product",
     links: [
       ["#how", "The problem"],
-      ["#sale", "Real sales, zero taps"],
+      ["#sale", "Sales that write themselves"],
       ["#fakes", "Fake receipt check"],
       ["#books", "Books and stock"],
     ],
@@ -18,8 +19,8 @@ const columns: { title: string; links: [string, string][] }[] = [
   {
     title: "Trust",
     links: [
-      ["#canary", "Canary network"],
-      ["#privacy", "Privacy on the phone"],
+      ["#canary", "Warn other sellers"],
+      ["#privacy", "Your privacy"],
       ["#download", "Download the app"],
     ],
   },
@@ -53,6 +54,10 @@ export function SiteFooter() {
 
   return (
     <footer ref={root} className="relative isolate overflow-hidden rounded-t-[32px] bg-footer text-white sm:rounded-t-[48px]">
+      {/* aso-oke: a woven stripe along the top edge */}
+      <AsoOkeStripe className="absolute inset-x-0 top-0 h-2" />
+      {/* adire, faint on the dark band */}
+      <AdirePattern id="adire-footer" tile={104} className="absolute inset-0 -z-10 text-white/[0.045]" />
       {/* a soft blue bloom where the light page meets the dark band */}
       <div
         aria-hidden
@@ -89,6 +94,7 @@ export function SiteFooter() {
             <Wordmark className="h-8 w-auto text-white" />
             <p className="mt-4 max-w-xs text-sm text-white/60">
               Proof, not screenshots. Eri reads the bank alerts on your Android phone and keeps your books honest.
+              Built for Nigerian sellers on Instagram, WhatsApp and TikTok.
             </p>
           </div>
           {columns.map((c) => (
@@ -121,7 +127,7 @@ export function SiteFooter() {
         {/* status row */}
         <div className="flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-[#58b575]" aria-hidden /> Raw alerts stay on the phone
+            <span className="size-1.5 rounded-full bg-[#58b575]" aria-hidden /> Your bank messages stay on your phone
           </span>
           <span>Android · Built for Mavuly Hackathon 2026</span>
           <a href="#" className="text-white/70 transition-colors duration-150 ease-out hover:text-white">

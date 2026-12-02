@@ -119,7 +119,7 @@ export function Canary() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_auto] md:gap-12">
           <div>
-            <SectionTag step="Step 2">Warns other vendors</SectionTag>
+            <SectionTag step="Step 3">Warns other sellers</SectionTag>
             <h2
               id="canary-title"
               className={`mt-5 ${h2Class}`}
@@ -129,16 +129,17 @@ export function Canary() {
               warns everyone.
             </h2>
             <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
-              When you catch a fake, one tap shares its fingerprint with other Eri vendors: a one-way hash of the
-              receipt image and the sender&rsquo;s name. The next vendor that scammer tries is warned before they ship.
+              Caught a fake? One tap warns every Eri seller. Eri shares only a secret code made from the fake receipt
+              and the scammer&rsquo;s name, never the picture and never your chats. The next seller that scammer tries
+              is warned before they send the goods.
             </p>
             <div className="mt-6 hidden max-w-md grid-cols-3 gap-2 md:grid">
               {[
-                ["Hashes", "only, never images"],
-                ["0", "names or numbers shared"],
-                ["1", "report per phone: repeats from one phone don't add up"],
+                ["0", "pictures shared"],
+                ["0", "names or phone numbers shown"],
+                ["1", "warning per phone, so nobody can fake the count"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-card p-3.5 shadow-soft">
+                <div key={v} className="rounded-2xl bg-card p-3.5 shadow-soft">
                   <p className="font-display text-xl font-semibold tracking-[-0.03em]">{k}</p>
                   <p className="text-xs text-muted-foreground">{v}</p>
                 </div>
@@ -188,8 +189,8 @@ export function Canary() {
                 </text>
               </g>
               <g data-hash>
-                <text x={sx - 6} y={sy + 50} fill="var(--muted-foreground)" fontSize="10" fontFamily="ui-monospace, monospace">
-                  sha256 · 9f3c…a71e
+                <text x={sx - 6} y={sy + 50} fill="var(--muted-foreground)" fontSize="10.5" fontFamily="var(--font-inter)">
+                  Warning sent · no picture, no names
                 </text>
               </g>
             </svg>
@@ -199,10 +200,10 @@ export function Canary() {
               className="absolute w-[230px] rounded-2xl border-2 border-suspicious bg-card p-3 shadow-lift max-sm:w-[180px]"
               style={{ left: `${((ax + 16) / 500) * 100}%`, top: `${((ay - 14) / 410) * 100}%` }}
             >
-              <p className="text-[11px] text-muted-foreground">Abuja vendor · receipt check</p>
+              <p className="text-[11px] text-muted-foreground">Abuja seller · checking a receipt</p>
               <p className="mt-0.5 text-[12px] font-semibold">Tunde Bakare: edited ₦45,000 receipt</p>
               <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-suspicious">
-                <span aria-hidden>⚠</span> Flagged by 3 Eri vendors this week
+                <span aria-hidden>⚠</span> 3 Eri sellers flagged this person this week
               </p>
             </div>
           </div>

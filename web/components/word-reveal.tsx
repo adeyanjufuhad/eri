@@ -20,13 +20,13 @@ const pains = [
   {
     title: "Checking every bank app",
     body: "“I don pay, check am.” So you open GTBank, OPay, Moniepoint and Kuda between orders, all day.",
-    fix: "Step 1 reads every alert",
+    fix: "Step 1 sees every payment",
     href: "#sale",
   },
   {
     title: "Books that don’t add up",
     body: "Sales live in chats, alerts and memory. At month end, nobody knows the real profit.",
-    fix: "Step 3 writes them",
+    fix: "Step 4 writes them for you",
     href: "#books",
   },
 ];
