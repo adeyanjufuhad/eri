@@ -1,6 +1,7 @@
 "use client";
 
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
+import { Reveal } from "@/components/reveal";
 
 const lines: { text: string; accent?: boolean }[] = [
   { text: "Customers send screenshots." },
@@ -52,7 +53,7 @@ export function WordReveal() {
           </ScrollReveal>
         ))}
 
-        <ol className="mt-20 border-t border-foreground/10 sm:mt-28">
+        <Reveal as="ol" group className="mt-20 border-t border-foreground/10 sm:mt-28">
           {pains.map((p, i) => (
             <li
               key={p.title}
@@ -73,11 +74,11 @@ export function WordReveal() {
               </a>
             </li>
           ))}
-        </ol>
+        </Reveal>
 
-        <p className="mt-14 max-w-2xl font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em]">
+        <Reveal as="p" className="mt-14 max-w-2xl font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em]">
           Eri fixes all three from one place: <span className="text-primary">the bank alerts already on your phone.</span>
-        </p>
+        </Reveal>
       </div>
     </section>
   );

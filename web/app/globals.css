@@ -116,6 +116,36 @@ html.lenis body {
   [data-enter="card-r"] { --enter: eri-slide-in-r; --dur: 700ms; --delay: 680ms; }
   [data-enter="chip"] { --enter: eri-pop; --dur: 300ms; --delay: 1100ms; }
 }
+
+/* Scroll reveal (components/reveal.tsx): content rises 14px and fades in once as it comes into view; a group's
+   direct children follow one another 60ms apart. opacity + transform only, the page's strong ease-out.
+   Only when JS will reveal it (html.js); reduced motion keeps the fade and drops the movement. */
+.js [data-reveal=""],
+.js [data-reveal="group"] > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.js [data-reveal=""].is-in,
+.js [data-reveal="group"].is-in > * {
+  opacity: 1;
+  transform: none;
+}
+[data-reveal="group"] > :nth-child(2) { transition-delay: 60ms; }
+[data-reveal="group"] > :nth-child(3) { transition-delay: 120ms; }
+[data-reveal="group"] > :nth-child(4) { transition-delay: 180ms; }
+[data-reveal="group"] > :nth-child(5) { transition-delay: 240ms; }
+[data-reveal="group"] > :nth-child(n + 6) { transition-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal=""],
+  .js [data-reveal="group"] > * {
+    transform: none;
+    transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
 @keyframes eri-fade { from { opacity: 0; } }
 @keyframes eri-fade-up { from { opacity: 0; transform: translateY(var(--from-y, 16px)); } }
 @keyframes eri-rise { from { transform: translateY(120px); } }

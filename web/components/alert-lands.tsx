@@ -7,6 +7,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { PhoneShell } from "@/components/phone";
 import { naira } from "@/lib/naira";
 import { SectionTag, h2Class } from "@/components/stage-frame";
+import { Reveal } from "@/components/reveal";
 
 // The demo sale, in kobo: sell ₦25,000, cost ₦17,500 → +₦7,500 profit. Profit today goes ₦12,000 → ₦19,500.
 const SELL = 2_500_000;
@@ -107,6 +108,7 @@ export function AlertLands() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
+            <Reveal group>
             <SectionTag step={1}>Sees every payment</SectionTag>
             <h2
               id="alert-lands-title"
@@ -116,6 +118,7 @@ export function AlertLands() {
               <br />
               The sale logs itself.
             </h2>
+            </Reveal>
 
             <ol className="mt-8 hidden space-y-5 md:block">
               {steps.map((s, i) => (

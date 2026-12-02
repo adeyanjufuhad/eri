@@ -5,6 +5,7 @@ import TextType from "@/components/reactbits/TextType";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { naira } from "@/lib/naira";
 import { SectionTag, h2Class } from "@/components/stage-frame";
+import { Reveal } from "@/components/reveal";
 
 type Receipt = {
   kobo: number;
@@ -101,6 +102,7 @@ export function FakeCheck() {
     <section ref={root} id="fakes" className="pin h-[420vh]" aria-labelledby="fake-check-title">
       <div className="stage flex items-center px-4 pt-16 sm:px-8">
         <div className="mx-auto w-full max-w-5xl">
+          <Reveal group>
           <SectionTag step={2}>Catches fake receipts</SectionTag>
           <h2
             id="fake-check-title"
@@ -113,6 +115,7 @@ export function FakeCheck() {
           <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:860px)]:hidden">
             Send any receipt screenshot to Eri. It checks it against the money that really entered your account.
           </p>
+          </Reveal>
 
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-6 short:mt-4">
             {receipts.map((r) => (
