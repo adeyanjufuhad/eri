@@ -119,7 +119,7 @@ export function Canary() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_auto] md:gap-12">
           <div>
-            <SectionTag step="Step 2">Warns other vendors</SectionTag>
+            <SectionTag step={3}>Warns other sellers</SectionTag>
             <h2
               id="canary-title"
               className={`mt-5 ${h2Class}`}
@@ -129,82 +129,14 @@ export function Canary() {
               warns everyone.
             </h2>
             <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
-              When you catch a fake, one tap shares its fingerprint with other Eri vendors: a one-way hash of the
-              receipt image and the sender&rsquo;s name. The next vendor that scammer tries is warned before they ship.
+              Caught a fake? One tap warns every Eri seller. Eri shares only a secret code made from the fake receipt
+              and the scammer&rsquo;s name, never the picture and never your chats. The next seller that scammer tries
+              is warned before they send the goods.
             </p>
-            <div className="mt-6 hidden max-w-md grid-cols-3 gap-2 md:grid">
-              {[
-                ["Hashes", "only, never images"],
-                ["0", "names or numbers shared"],
-                ["1", "report per phone: repeats from one phone don't add up"],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-card p-3.5 shadow-soft">
-                  <p className="font-display text-xl font-semibold tracking-[-0.03em]">{k}</p>
-                  <p className="text-xs text-muted-foreground">{v}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[520px] md:w-[520px]">
-            <svg viewBox="0 0 500 410" className="w-full" role="img" aria-label="Map of Nigeria with Eri vendors">
-              <g fill="var(--foreground)" opacity="0.3">
-                <path d={DOTS_PATH} />
-              </g>
-
-              {REACHED.map((c) => (
-                <path
-                  key={c.name}
-                  data-arc
-                  d={arc(c)}
-                  fill="none"
-                  stroke="var(--primary)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset="0"
-                />
-              ))}
-
-              {[...OTHERS, ...REACHED].map((c) => {
-                const [x, y] = px(c.lon, c.lat);
-                return <circle key={c.name} data-vendor cx={x} cy={y} r="4.5" fill="var(--foreground)" />;
-              })}
-              {REACHED.map((c) => {
-                const [x, y] = px(c.lon, c.lat);
-                return (
-                  <circle key={c.name} data-hit cx={x} cy={y} r="9" fill="none" stroke="var(--suspicious)" strokeWidth="2" />
-                );
-              })}
-
-              {/* Lagos: the catch */}
-              <circle data-ping cx={sx} cy={sy} r="26" fill="none" stroke="var(--not-received)" strokeWidth="2" opacity="0" />
-              <circle cx={sx} cy={sy} r="6.5" fill="var(--not-received)" />
-              <g data-catch>
-                <rect x={sx - 6} y={sy + 12} width="140" height="24" rx="12" fill="var(--not-received)" />
-                <text x={sx + 5} y={sy + 28} fill="#fff" fontSize="11" fontWeight="600" fontFamily="var(--font-inter)">
-                  ✕ Fake caught · Lagos
-                </text>
-              </g>
-              <g data-hash>
-                <text x={sx - 6} y={sy + 50} fill="var(--muted-foreground)" fontSize="10" fontFamily="ui-monospace, monospace">
-                  sha256 · 9f3c…a71e
-                </text>
-              </g>
-            </svg>
-
-            <div
-              data-warn
-              className="absolute w-[230px] rounded-2xl border-2 border-suspicious bg-card p-3 shadow-lift max-sm:w-[180px]"
-              style={{ left: `${((ax + 16) / 500) * 100}%`, top: `${((ay - 14) / 410) * 100}%` }}
-            >
-              <p className="text-[11px] text-muted-foreground">Abuja vendor · receipt check</p>
-              <p className="mt-0.5 text-[12px] font-semibold">Tunde Bakare: edited ₦45,000 receipt</p>
-              <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-suspicious">
-                <span aria-hidden>⚠</span> Flagged by 3 Eri vendors this week
-              </p>
-            </div>
+            <p className="mt-6 hidden max-w-md text-sm font-medium md:block">
+              No pictures shared. No names or phone numbers shown. One warning per phone, so nobody can fake the
+              count.
+            </p>
           </div>
         </div>
       </div>

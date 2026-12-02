@@ -5,9 +5,11 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { h2Class } from "@/components/stage-frame";
 import { Wordmark } from "@/components/logo";
 import { APK_NOTE, APK_URL } from "@/lib/download";
+import { AsoOkeStripe } from "@/components/african";
 
-// §9: a bio link morphs into the verified Eri Score page (scrubbed), next to the app download.
-// Eri Score is a stretch feature, so it's labelled "coming soon".
+// §9: the download, and what it does today (payments log themselves, books backed up to the vendor's account).
+// Beside it, a clearly labelled "Coming soon" teaser: a bio link morphs into the verified Eri Score page (scrubbed).
+// Eri Score isn't in the app yet, so the page never presents it as available.
 export function ScoreCta() {
   const root = useRef<HTMLElement>(null);
 
@@ -42,13 +44,13 @@ export function ScoreCta() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
             <h2 id="score-title" className={h2Class}>
-              Show buyers
+              Get Eri.
               <br />
-              your proof.
+              Keep the proof.
             </h2>
             <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
-              Put your Eri link in your bio. Buyers see a sales record built from real bank alerts and real
-              deliveries, not screenshots. It&rsquo;s the start of credit for vendors who were never on paper.
+              Create your account, tick the bank apps you get paid into, and every payment logs itself. Your books
+              are backed up to your account, so a new or lost phone never means lost sales.
             </p>
 
             <div className="mt-6 flex max-w-md flex-col gap-3">
@@ -63,11 +65,19 @@ export function ScoreCta() {
               </a>
               <p className="pl-1 text-xs leading-relaxed text-muted-foreground">
                 {APK_NOTE}. Your phone will ask to allow installs from your browser: that&rsquo;s normal for apps from
-                outside the Play Store. Open Eri, pick your bank apps, and your next payment logs itself.
+                outside the Play Store.
               </p>
             </div>
           </div>
 
+          <figure className="mx-auto">
+          <figcaption className="mb-3 flex items-center justify-center gap-2.5 text-[13px] text-muted-foreground max-md:scale-[0.9]">
+            <AsoOkeStripe className="h-1.5 w-6 shrink-0 rounded-[2px]" />
+            <span>
+              <span className="font-semibold text-foreground">Coming soon:</span> Eri Score, a verified sales record
+              for your bio
+            </span>
+          </figcaption>
           <div className="relative mx-auto h-[420px] w-[300px] max-md:-mb-[118px] max-md:origin-top max-md:scale-[0.72] sm:w-[320px] [@media(prefers-reduced-motion:reduce)]:h-auto">
             {/* the bio */}
             <div
@@ -139,6 +149,7 @@ export function ScoreCta() {
               </p>
             </div>
           </div>
+          </figure>
         </div>
       </div>
     </section>

@@ -15,10 +15,10 @@ const PROFIT_BEFORE = 1_200_000;
 const PROFIT_AFTER = PROFIT_BEFORE + SELL - COST;
 
 const steps = [
-  { title: "A credit alert lands", body: "GTBank, OPay, Moniepoint, Kuda. Any bank on your phone." },
-  { title: "Eri reads it, on the phone", body: "Amount, sender and note. The raw text never leaves." },
-  { title: "It finds the product", body: "“ankara gown” is your Ankara Gown." },
-  { title: "Stock and profit update", body: `4 left becomes 3. Profit goes up ${naira(SELL - COST)}.` },
+  { title: "Money enters your account", body: "Your bank app shows the alert, like always. GTBank, OPay, Moniepoint, Kuda…" },
+  { title: "Eri reads the alert", body: "How much, who sent it, what they wrote. The full message stays on your phone." },
+  { title: "It knows what they bought", body: "They wrote “ankara gown”, so it’s your Ankara Gown." },
+  { title: "Stock and profit update", body: `4 left becomes 3. Your profit goes up ${naira(SELL - COST)}.` },
 ];
 
 const products = [
@@ -107,7 +107,7 @@ export function AlertLands() {
       <div className="stage flex items-center px-5 pt-16 sm:px-8">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-16">
           <div>
-            <SectionTag step="Step 1">Reads real alerts</SectionTag>
+            <SectionTag step={1}>Sees every payment</SectionTag>
             <h2
               id="alert-lands-title"
               className={`mt-5 ${h2Class}`}
@@ -134,7 +134,7 @@ export function AlertLands() {
             <div className="mt-8 hidden w-fit items-baseline gap-3 rounded-full bg-card px-5 py-3 shadow-soft md:flex">
               <span className="font-display text-3xl font-semibold leading-none tracking-[-0.03em] tabular">0</span>
               <span className="font-semibold">taps.</span>
-              <span className="text-sm text-muted-foreground">You didn&rsquo;t touch the phone.</span>
+              <span className="text-sm text-muted-foreground">No wahala. You didn&rsquo;t touch your phone.</span>
             </div>
           </div>
 

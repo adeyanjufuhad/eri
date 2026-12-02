@@ -6,7 +6,7 @@ import { APK_URL } from "@/lib/download";
 const links = [
   ["how", "The problem"],
   ["sale", "How it works"],
-  ["fakes", "Fakes"],
+  ["fakes", "Fake receipts"],
   ["books", "Books"],
   ["privacy", "Privacy"],
 ] as const;

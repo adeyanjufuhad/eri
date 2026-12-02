@@ -7,6 +7,7 @@ import { AlertCard, type Alert } from "@/components/alert-card";
 import TiltedCard from "@/components/reactbits/TiltedCard";
 import { naira } from "@/lib/naira";
 import { APK_URL } from "@/lib/download";
+import { AdirePattern, AsoOkeStripe } from "@/components/african";
 
 // The problem and the answer, either side of the phone: a "paid" screenshot from chat that never turned into
 // money, and a real bank alert that did. Demo data only (same people as §4 and §5).
@@ -73,7 +74,14 @@ export function Hero() {
         {/* spacer for the fixed site nav (components/site-nav.tsx) */}
         <div className="h-16 shrink-0" aria-hidden />
 
-        <div data-layer="copy" className="relative z-10 px-5 pt-8 text-center sm:pt-12">
+        <div data-layer="copy" className="relative z-10 px-5 pt-6 text-center sm:pt-10">
+          <p
+            data-enter="headline"
+            className="mx-auto mb-5 inline-flex items-center gap-2.5 text-[13px] font-semibold text-muted-foreground"
+          >
+            <AsoOkeStripe className="h-1.5 w-8 shrink-0 rounded-[2px]" />
+            Built for Nigerian sellers
+          </p>
           <h1
             data-enter="headline"
             className="font-display text-[clamp(2.6rem,6.4vw,5.5rem)] font-semibold leading-[1] tracking-[-0.035em]"
@@ -81,10 +89,10 @@ export function Hero() {
             Proof, not screenshots.
           </h1>
           <p data-enter="sub" className="mx-auto mt-5 max-w-[36rem] text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]">
-            Customers send fake “I’ve paid” screenshots. Eri reads the real bank alerts on your Android phone, logs
-            every sale on its own, and tells you when the money never came.
+            “I don pay, check am.” Some of those screenshots are fake. Eri reads the real bank alerts on your Android
+            phone, writes down every sale for you, and tells you when the money never came.
           </p>
-          <div data-enter="ctas" className="mt-7 flex justify-center gap-3">
+          <div data-enter="ctas" className="mt-7 flex items-center justify-center gap-5">
             <a
               href={APK_URL}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition-[background-color,transform] duration-150 ease-out hover:bg-primary-bright active:scale-[0.97]"
@@ -93,9 +101,9 @@ export function Hero() {
             </a>
             <a
               href="#how"
-              className="glass rounded-full px-6 py-3 text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold underline decoration-foreground/25 underline-offset-4 transition-[text-decoration-color] duration-150 ease-out hover:decoration-foreground"
             >
-              See how it works
+              See how it works <span aria-hidden>↓</span>
             </a>
           </div>
         </div>
@@ -104,6 +112,12 @@ export function Hero() {
           {/* the stage: one rounded blue surface */}
           <div data-layer="grid" className="absolute inset-x-3 -bottom-[30vh] top-[72px] overflow-hidden rounded-[28px] sm:inset-x-8 sm:rounded-[40px]">
             <div className="grid-stage absolute inset-0" />
+            {/* adire: the indigo cloth's hand-drawn motifs, fading toward the bottom */}
+            <AdirePattern
+              id="adire-hero"
+              tile={88}
+              className="absolute inset-0 text-white/[0.16] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_80%)]"
+            />
           </div>
 
           {/* centred on the phone screen, not the image: the wrist sits off to the right and runs out of the stage */}

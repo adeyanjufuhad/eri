@@ -1,7 +1,6 @@
 "use client";
 
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
-import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 const lines: { text: string; accent?: boolean }[] = [
   { text: "Customers send screenshots." },
@@ -20,20 +19,19 @@ const pains = [
   {
     title: "Checking every bank app",
     body: "“I don pay, check am.” So you open GTBank, OPay, Moniepoint and Kuda between orders, all day.",
-    fix: "Step 1 reads every alert",
+    fix: "Step 1 sees every payment",
     href: "#sale",
   },
   {
     title: "Books that don’t add up",
     body: "Sales live in chats, alerts and memory. At month end, nobody knows the real profit.",
-    fix: "Step 3 writes them",
+    fix: "Step 4 writes them for you",
     href: "#books",
   },
 ];
 
 // §2 The problem: React Bits Scroll Reveal lights the words as they scroll past (scrubbed), then the three
-// pains sit in React Bits Spotlight Cards (a blue glow follows the pointer, and keyboard focus on the link),
-// each pointing at the step that fixes it.
+// pains follow as a numbered editorial list (hairlines, no cards), each pointing at the step that fixes it.
 export function WordReveal() {
   return (
     <section id="how" className="relative px-5 py-[22vh] sm:px-8" aria-labelledby="problem-title">
@@ -54,34 +52,30 @@ export function WordReveal() {
           </ScrollReveal>
         ))}
 
-        <ul className="mt-20 grid gap-4 sm:mt-28 md:grid-cols-3 md:gap-5">
+        <ol className="mt-20 border-t border-foreground/10 sm:mt-28">
           {pains.map((p, i) => (
-            <li key={p.title} className="flex">
-              <SpotlightCard
-                theme="light"
-                spotlightColor="#3b5bff"
-                intensity={0.55}
-                spotlightSize={280}
-                borderGlow={0.9}
-                className="flex flex-1 flex-col !p-6 sm:!p-7"
-              >
-              <span className="grid size-9 place-items-center rounded-full bg-not-received/10 text-sm font-semibold text-not-received tabular">
-                {i + 1}
+            <li
+              key={p.title}
+              className="grid gap-x-8 gap-y-2 border-b border-foreground/10 py-7 sm:grid-cols-[4.5rem_1fr_auto] sm:items-baseline sm:py-9"
+            >
+              <span className="font-display text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-not-received/80 tabular">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-5 font-display text-xl font-semibold tracking-[-0.02em]">{p.title}</h3>
-              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted-foreground">{p.body}</p>
+              <div className="max-w-xl">
+                <h3 className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground sm:text-base">{p.body}</p>
+              </div>
               <a
                 href={p.href}
-                className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary transition-colors duration-150 ease-out hover:bg-primary/15"
+                className="w-fit text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-[text-decoration-color] duration-150 ease-out hover:decoration-primary"
               >
                 {p.fix} <span aria-hidden>→</span>
               </a>
-              </SpotlightCard>
             </li>
           ))}
-        </ul>
+        </ol>
 
-        <p className="mx-auto mt-14 max-w-2xl text-center font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em]">
+        <p className="mt-14 max-w-2xl font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em]">
           Eri fixes all three from one place: <span className="text-primary">the bank alerts already on your phone.</span>
         </p>
       </div>
