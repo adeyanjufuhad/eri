@@ -1,6 +1,13 @@
-# Eri
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/eri-wordmark-white.svg">
+    <img src="web/public/brand/eri-wordmark.svg" alt="Eri" width="180">
+  </picture>
+</p>
 
-**Proof, not screenshots.**
+<p align="center"><b>Proof, not screenshots.</b></p>
+
+# Eri
 
 Eri is an Android app for Nigerian social-commerce vendors. It reads the real bank alerts on the vendor's own phone, logs every sale on its own, catches fake "I've paid" screenshots, and keeps the books from money that actually landed.
 
