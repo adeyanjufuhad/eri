@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eri/core/money.dart';
 import 'package:eri/data/db.dart';
+import 'package:eri/features/account_screen.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/expenses.dart';
 import 'package:eri/parsing/bank_alert.dart' show banks;
@@ -24,7 +25,11 @@ class SettingsSheet extends ConsumerWidget {
       children: [
         const SheetHeader('Settings'),
         const SizedBox(height: 16),
+        const AccountCard(),
+        const SizedBox(height: 12),
         const BankAppsCard(),
+        const SizedBox(height: 12),
+        const KeepRunningCard(),
         const SizedBox(height: 12),
         EriCard(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
@@ -194,6 +199,82 @@ class BankAppsCard extends ConsumerWidget {
               const Text('Available in the Android app.', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Keep Eri running": battery savers (Tecno, Infinix, Xiaomi…) stop background apps, and a stopped listener means
+/// alerts stop logging. One tap asks Android to leave Eri alone; the brand tip covers the makers' own extra switch,
+/// which no app can check, so it's always shown.
+class KeepRunningCard extends ConsumerWidget {
+  const KeepRunningCard({super.key});
+
+  static String tipFor(String maker) => switch (maker) {
+    'TECNO' || 'INFINIX' || 'ITEL' =>
+      'On Tecno, Infinix and itel phones, also open Phone Master (or Settings → Apps → Eri) and turn on '
+          'auto-start and background activity for Eri.',
+    'XIAOMI' ||
+    'REDMI' ||
+    'POCO' => 'On Xiaomi phones, also open App info → turn on Autostart, and set Battery saver to “No restrictions”.',
+    'SAMSUNG' => 'On Samsung phones, also open App info → Battery → choose “Unrestricted”.',
+    'OPPO' ||
+    'REALME' ||
+    'VIVO' ||
+    'ONEPLUS' => 'On this phone, also open App info → Battery and allow background activity and auto-launch.',
+    _ => 'If alerts stop while your phone is locked, open App info → Battery and allow background use.',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ok = ref.watch(batteryOkProvider).value;
+    final maker = ref.watch(manufacturerProvider).value ?? '';
+    final v = Theme.of(context).extension<EriVerdicts>()!;
+    return EriCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Keep Eri running', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+          const SizedBox(height: 4),
+          const Text(
+            'Phones save battery by stopping apps in the background. If Android stops Eri, payments that land '
+            'while your phone is locked won’t be logged.',
+            style: TextStyle(color: EriColors.mutedForeground, height: 1.4, fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          if (ok == true)
+            Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: v.landed, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Android will leave Eri running',
+                    style: TextStyle(fontWeight: FontWeight.w600, color: v.landed),
+                  ),
+                ),
+              ],
+            )
+          else
+            EriButton(
+              key: const ValueKey('battery-ask'),
+              label: 'Let Eri run in the background',
+              icon: Icons.battery_charging_full_rounded,
+              expand: true,
+              onPressed: kIsWeb ? null : () => ref.read(bridgeProvider).askBatteryUnrestricted(),
+            ),
+          const SizedBox(height: 12),
+          Text(tipFor(maker), style: const TextStyle(fontSize: 13, height: 1.4)),
+          const SizedBox(height: 8),
+          EriButton(
+            label: 'Open Eri’s App info',
+            icon: Icons.open_in_new_rounded,
+            kind: EriButtonKind.secondary,
+            small: true,
+            onPressed: kIsWeb ? null : () => ref.read(bridgeProvider).openAppSettings(),
+          ),
+        ],
       ),
     );
   }

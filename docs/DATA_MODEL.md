@@ -257,3 +257,28 @@ on debit bank_event D:
 every minute:
   pending payment_claims past expires_at with no match → status 'not_received' → warn vendor.
 ```
+
+## As built: account backup (2 Dec 2026)
+
+The per-table sync above was replaced, for v1, by **one snapshot per account**: simpler, atomic, and right for one vendor on one phone at a time. Live in Neon project `eri` (`solitary-lake-38011399`), alongside `scam_fingerprints`.
+
+```sql
+create table public.vendor_backups (
+  user_id        text primary key default (auth.user_id()),  -- Neon Auth user (JWT sub)
+  snapshot       jsonb not null,      -- products, orders, order_items, bank_events (parsed fields + raw_hash),
+                                      -- matches, stock_movements, expenses, ignore_rules, receipt_checks, settings
+  schema_version integer not null,    -- app/lib/account/snapshot.dart snapshotVersion
+  device         text,
+  updated_at     timestamptz not null default now()
+);
+alter table public.vendor_backups enable row level security;
+create policy own_backup on public.vendor_backups for all to authenticated
+  using (auth.user_id() = user_id) with check (auth.user_id() = user_id);
+grant select, insert, update on public.vendor_backups to authenticated;  -- anonymous (Canary guests): nothing
+```
+
+- **Never in a snapshot:** `raw_notifications` (alert text), `payment_claims` (retired chat previews), the session cookie, `install_id`.
+- **Flow:** email + password (Neon Auth) → session cookie (7 days) → `/get-session` → `Set-Auth-Jwt` (≈15 min) → Data API upsert `?on_conflict=user_id`.
+- **When:** ~20 s after the books change, when Eri goes to the background, on "Back up now", and before sign-out (which then clears the phone).
+- **Restore:** signing in on a phone with no books restores the backup; if both have books, the vendor chooses.
+- **Checked live:** guest token → 403, no token → 401, own row → read/write OK.

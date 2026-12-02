@@ -26,6 +26,7 @@ class HomeScreen extends ConsumerWidget {
     final granted = ref.watch(permissionProvider).value ?? true;
     // null while loading: no banner flashes in before the answer
     final pickedBanks = ref.watch(bankAppsProvider).value;
+    final batteryOk = ref.watch(batteryOkProvider).value ?? true; // unknown yet → no banner
     final events = ref.watch(eventsProvider).value ?? const <BankEvent>[];
     final books = ref.watch(booksProvider);
     final v = Theme.of(context).extension<EriVerdicts>()!;
@@ -79,6 +80,14 @@ class HomeScreen extends ConsumerWidget {
               _Banner(
                 icon: Icons.account_balance_outlined,
                 text: 'Pick the bank apps Eri should read. Until you do, no alerts are logged.',
+                onTap: () => showEriSheet<void>(context, (_) => const SettingsSheet()),
+              ),
+              const SizedBox(height: 12),
+            ] else if (!kIsWeb && !batteryOk) ...[
+              // a battery saver could stop the listener while the phone is locked
+              _Banner(
+                icon: Icons.battery_alert_rounded,
+                text: 'Your phone may stop Eri while it’s locked. Tap to keep it running.',
                 onTap: () => showEriSheet<void>(context, (_) => const SettingsSheet()),
               ),
               const SizedBox(height: 12),

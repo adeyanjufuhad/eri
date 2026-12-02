@@ -3,6 +3,8 @@ import 'package:eri/core/money.dart';
 import 'package:eri/core/time.dart';
 import 'package:eri/data/db.dart';
 import 'package:eri/listener/notification_bridge.dart';
+import 'package:eri/account/auth.dart';
+import 'package:eri/account/cloud_backup.dart';
 import 'package:eri/books/pnl.dart';
 import 'package:eri/canary/canary.dart';
 import 'package:eri/matching/costing.dart';
@@ -19,6 +21,25 @@ final dbProvider = Provider<EriDb>((ref) {
 });
 
 final bridgeProvider = Provider<NotificationBridge>((_) => NotificationBridge());
+
+/// Email + password sign-in (Neon Auth); the session is kept in this app's own database.
+final authProvider = Provider<EriAuth>((ref) => EriAuth(DbSessionStore(ref.watch(dbProvider))));
+
+/// The signed-in account, or null. Invalidate after signing in or out.
+final accountProvider = FutureProvider<Account?>((ref) => ref.watch(authProvider).current());
+
+/// The vendor's books backed up to their account (one snapshot per account, RLS-protected).
+final cloudBackupProvider = Provider<CloudBackup>((ref) {
+  final b = CloudBackup(ref.watch(dbProvider), ref.watch(authProvider));
+  ref.onDispose(b.dispose);
+  return b;
+});
+
+/// When this phone last backed up (null: never).
+final backupAtProvider = FutureProvider<DateTime?>((ref) async {
+  final s = await ref.watch(dbProvider).setting('backup_at');
+  return s == null ? null : DateTime.tryParse(s);
+});
 
 final salesProvider = Provider<Sales>((ref) => Sales(ref.watch(dbProvider)));
 final receiptsProvider = Provider<Receipts>((ref) => Receipts(ref.watch(dbProvider)));
@@ -52,6 +73,14 @@ final bankAppsProvider = FutureProvider<Set<String>>((ref) => ref.watch(bridgePr
 /// Which known bank apps are installed on this phone (so the picker can say "not on this phone").
 final installedBankAppsProvider = FutureProvider<Set<String>>(
   (ref) => ref.watch(bridgeProvider).installedApps({for (final b in banks) ...b.packages}),
+);
+
+/// Whether battery optimisation leaves Eri alone. Re-checked on resume, like the permission below.
+final batteryOkProvider = FutureProvider<bool>((ref) => ref.watch(bridgeProvider).batteryUnrestricted());
+
+/// The phone's maker, upper-cased ("TECNO"), for the right background-switch tip.
+final manufacturerProvider = FutureProvider<String>(
+  (ref) async => (await ref.watch(bridgeProvider).manufacturer()).toUpperCase(),
 );
 
 /// Re-checked whenever the app comes back to the front (the user may have just granted it in Settings).

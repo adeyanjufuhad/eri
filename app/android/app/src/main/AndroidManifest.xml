@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Google Fonts now, Supabase sync from Day 2. Raw notification text never goes over it. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Battery savers (Tecno, Infinix, Xiaomi…) stop background apps; Eri asks once to be left running so the
+         bank-alert listener keeps working while the phone is locked. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <application
         android:label="Eri"
         android:name="${applicationName}"

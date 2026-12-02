@@ -9,8 +9,8 @@ import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bits.dart';
 import 'package:eri/theme/motion.dart';
 
-/// First run: what Eri is, what it reads, WHICH BANK APPS the vendor uses (nothing is read until they pick), then
-/// Android's Notification access. When they come back with access on and a bank picked, it moves on.
+/// First run: what Eri is, what it reads, WHICH BANK APPS the vendor uses (nothing is read until they pick), keeping
+/// Eri running past battery savers, then Android's Notification access. When they come back with access on and a bank picked, it moves on.
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
@@ -100,6 +100,17 @@ class WelcomeScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 14),
                         const BankAppsCard(),
+                      ],
+                    ),
+                  ),
+                  EriStep(
+                    title: 'Keep Eri running',
+                    body: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('So payments still log while your phone is locked.', style: muted),
+                        const SizedBox(height: 14),
+                        const KeepRunningCard(),
                       ],
                     ),
                   ),

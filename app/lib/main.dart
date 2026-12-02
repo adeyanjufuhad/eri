@@ -11,9 +11,11 @@ import 'package:eri/features/products_screen.dart';
 import 'package:eri/features/receipt_screen.dart';
 import 'package:eri/theme/glass.dart';
 import 'package:eri/receipts/share.dart';
+import 'package:eri/features/account_screen.dart';
 import 'package:eri/features/welcome_screen.dart';
 import 'package:eri/listener/ingest.dart';
 import 'package:eri/listener/notification_bridge.dart';
+import 'package:eri/data/db.dart';
 import 'package:eri/providers.dart';
 import 'package:eri/theme/eri_theme.dart';
 
@@ -23,7 +25,16 @@ Future<void> main() async {
   final granted = await bridge.isPermissionGranted();
   // a new user (or one who hasn't picked a bank app yet) starts with onboarding, which asks which banks they use
   final banks = await bridge.bankApps();
-  runApp(ProviderScope(child: EriApp(startAt: granted && banks.isNotEmpty ? '/' : '/welcome')));
+  // everyone signs in first, so their books are backed up and come back on a new phone
+  final db = EriDb();
+  final signedIn = await db.setting('account_cookie') != null;
+  final start = !signedIn ? '/signin' : (granted && banks.isNotEmpty ? '/' : '/welcome');
+  runApp(
+    ProviderScope(
+      overrides: [dbProvider.overrideWithValue(db)],
+      child: EriApp(startAt: start),
+    ),
+  );
 }
 
 class EriApp extends ConsumerStatefulWidget {
@@ -53,6 +64,7 @@ class _EriAppState extends ConsumerState<EriApp> {
           ),
         ],
       ),
+      GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/debug', builder: (_, _) => const DebugFeedScreen()),
       GoRoute(path: '/books', builder: (_, _) => const BooksScreen()),
@@ -64,6 +76,7 @@ class _EriAppState extends ConsumerState<EriApp> {
   );
   late final AppLifecycleListener _life;
   StreamSubscription<void>? _pings;
+  StreamSubscription<void>? _changes;
   void Function()? _stopShares;
 
   @override
@@ -76,10 +89,18 @@ class _EriAppState extends ConsumerState<EriApp> {
     _pings = ref.read(bridgeProvider).pings.listen((_) => _drain());
     // "Share → Eri" on a receipt screenshot
     _stopShares = ref.read(sharedImagesProvider)((path) => _router.push('/receipt', extra: path));
+    // back up shortly after the books change (not for raw alerts or the backup's own timestamp)
+    _changes = db
+        .tableUpdates()
+        .where((u) => u.any((t) => t.table != 'app_settings' && t.table != 'raw_notifications'))
+        .listen((_) => ref.read(cloudBackupProvider).soon());
     // alerts that arrived while it was closed, and permission granted in Settings
     _life = AppLifecycleListener(
+      // going to the background: back up now (quietly; the next change retries if offline)
+      onPause: () => ref.read(cloudBackupProvider).soon(after: Duration.zero),
       onResume: () {
         ref.invalidate(permissionProvider);
+        ref.invalidate(batteryOkProvider); // back from the battery dialog or App info
         _drain();
       },
     );
@@ -99,6 +120,7 @@ class _EriAppState extends ConsumerState<EriApp> {
   @override
   void dispose() {
     _pings?.cancel();
+    _changes?.cancel();
     _stopShares?.call();
     _life.dispose();
     _router.dispose();

@@ -1,6 +1,7 @@
 package app.eri.eri
 
 import android.app.Notification
+import android.content.ComponentName
 import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -20,6 +21,12 @@ import java.io.File
  * When the UI is listening, it also gets a ping to drain straight away.
  */
 class EriNotificationListener : NotificationListenerService() {
+
+    // Android (or a battery saver) can disconnect a listener; ask to be bound again straight away.
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        runCatching { requestRebind(ComponentName(this, EriNotificationListener::class.java)) }
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return

@@ -1,6 +1,9 @@
 package app.eri.eri
 
+import android.content.ComponentName
 import android.content.Intent
+import android.os.PowerManager
+import android.service.notification.NotificationListenerService
 import android.net.Uri
 import android.os.Build
 import java.io.File
@@ -37,6 +40,34 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** True when Android's battery optimisation leaves Eri alone (the listener survives a locked phone). */
+    private fun batteryUnrestricted(): Boolean =
+        getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) == true
+
+    /** The one-tap system dialog "Let Eri always run in background?"; falls back to the full list. */
+    private fun askBatteryUnrestricted() {
+        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+        val ok = runCatching { startActivity(direct) }.isSuccess
+        if (!ok) runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+    }
+
+    /** Eri's App info page: where Tecno/Infinix/itel and others keep their own "auto-start" / background switches. */
+    private fun openAppSettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+    }
+
+    /** If Android dropped the listener (battery saver, update), ask it to reconnect whenever Eri comes to the front. */
+    override fun onResume() {
+        super.onResume()
+        if (NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)) {
+            runCatching {
+                NotificationListenerService.requestRebind(ComponentName(this, EriNotificationListener::class.java))
+            }
+        }
+    }
+
     private fun installed(pkg: String): Boolean =
         runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
 
@@ -66,6 +97,16 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 // which of these packages are installed (they're declared in the manifest's <queries>)
+                "isBatteryUnrestricted" -> result.success(batteryUnrestricted())
+                "askBatteryUnrestricted" -> {
+                    askBatteryUnrestricted()
+                    result.success(null)
+                }
+                "openAppSettings" -> {
+                    openAppSettings()
+                    result.success(null)
+                }
+                "manufacturer" -> result.success(Build.MANUFACTURER ?: "")
                 "installedApps" -> result.success((call.arguments as List<*>).map { it as String }.filter { installed(it) })
                 else -> result.notImplemented()
             }
