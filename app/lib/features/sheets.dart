@@ -91,6 +91,35 @@ class ExpenseSheet extends ConsumerWidget {
             ),
         ],
       ),
+      const SizedBox(height: 24),
+      const EriDivider(),
+      const SizedBox(height: 12),
+      const Text(
+        'Not your money, or counted twice? Delete it and it leaves your alerts and your books.',
+        style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
+      ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: EriButton(
+          label: 'Delete this debit',
+          kind: EriButtonKind.danger,
+          small: true,
+          onPressed: () async {
+            final sales = ref.read(salesProvider);
+            final gone = await sales.deleteDebit(e.id);
+            if (!context.mounted) return;
+            if (gone != null) {
+              showEriToast(
+                context,
+                'Deleted ${naira(e.amountKobo)} to ${e.counterparty ?? 'someone'}.',
+                onUndo: () => sales.restoreDebit(gone),
+              );
+            }
+            Navigator.pop(context);
+          },
+        ),
+      ),
     ],
   );
 }
