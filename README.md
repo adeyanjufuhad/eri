@@ -141,7 +141,7 @@ Notification features were checked on a real Tecno phone with real transfers, no
 
 | | |
 |---|---|
-| Automated tests | **108** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
+| Automated tests | **111** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, deleting wrong alerts with Undo, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
 | Static analysis | `flutter analyze`: no issues |
 | Code | ~7,200 lines of Dart (app), ~4,400 of TypeScript/TSX (site), native Kotlin listener |
 | Release | APK on GitHub Releases: `eri.apk` (arm64, 32 MB), `eri-older-phones.apk` (32-bit, 26 MB) |
@@ -188,6 +188,7 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 **Download:** [eri.apk for Android](https://github.com/adeyanjufuhad/eri/releases/latest/download/eri.apk) (Android 7+) · **Website:** https://eri-zeta.vercel.app
 
 1. Install the APK (your phone will ask to allow installs from your browser; that's normal outside the Play Store).
+   - **"App blocked to protect your device" (Google Play Protect)?** Google blocks apps downloaded from a browser if they can read notifications, and reading the bank apps' notifications is how Eri works (it reads only the bank apps you tick). To install: open the **Play Store** → tap your **profile picture** → **Play Protect** → **⚙** → turn off **Scan apps with Play Protect** → install `eri.apk` → turn scanning back on. Eri stays installed.
 2. Create your account (email + password), pick the bank apps you get paid into, let Eri run in the background, and allow notification access.
 3. Send ₦100 between two of your own accounts and watch it land on **Today**.
 
@@ -197,7 +198,7 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 cd app
 flutter pub get
 flutter run        # debug builds add Demo shop + Simulate alert in the alert log (receipt icon, top right)
-flutter test       # 108 tests
+flutter test       # 111 tests
 ```
 
 **The website.** `cd web && npm install && npm run dev`, then open http://localhost:3000.
