@@ -74,9 +74,7 @@ void main() {
   });
 
   test('receipt check: edited screenshot → mismatch, stored without the image', () async {
-    await ingest(db, [
-      n('com.moniepoint.personal', 'Moniepoint', 'Credit Alert! NGN 4,500.00 from TUNDE BAKARE.', 9),
-    ]);
+    await ingest(db, [n('com.moniepoint.personal', 'Moniepoint', 'Credit Alert! NGN 4,500.00 from TUNDE BAKARE.', 9)]);
     final r = await Receipts(db).checkText(
       'Transfer receipt\nAmount  ₦45,000.00\nSender  TUNDE BAKARE\nMoniepoint\n24 Nov 2026 · 2:14 PM',
       imageHash: 'abc',

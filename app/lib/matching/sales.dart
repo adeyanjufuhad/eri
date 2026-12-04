@@ -154,7 +154,9 @@ class Sales {
 
   /// Puts a decided credit back in "Needs you": the vendor tapped the wrong thing.
   /// A sale Eri created is removed (stock goes back); an order set up ahead goes back to waiting.
-  Future<void> undo(int bankEventId) => db.transaction(() async {
+  Future<void> undo(int bankEventId) => db.transaction(() => _undo(bankEventId));
+
+  Future<void> _undo(int bankEventId) async {
     final m = await (db.select(db.matches)..where((t) => t.bankEventId.equals(bankEventId))).getSingleOrNull();
     if (m == null) return;
     await (db.delete(db.matches)..where((t) => t.id.equals(m.id))).go();
@@ -178,7 +180,37 @@ class Sales {
       await (db.delete(db.orderItems)..where((t) => t.orderId.equals(orderId))).go();
       await (db.delete(db.orders)..where((t) => t.id.equals(orderId))).go();
     }
+  }
+
+  /// Removes a credit that shouldn't be there (a test transfer, money from your own account, counted twice).
+  /// If it was logged as a sale, that sale is taken back first (stock returns, an order goes back to waiting),
+  /// then the alert leaves the list and the books. Its raw hash stays, so it is never read in again.
+  /// Returns the removed alert, for Undo; null if it isn't a credit.
+  Future<BankEvent?> deleteCredit(int bankEventId) => db.transaction(() async {
+    final e = await (db.select(db.bankEvents)..where((t) => t.id.equals(bankEventId))).getSingleOrNull();
+    if (e == null || e.direction != 'credit') return null;
+    await _undo(e.id);
+    await _unlink(e.id);
+    await (db.delete(db.bankEvents)..where((t) => t.id.equals(e.id))).go();
+    return e;
   });
+
+  /// Undo for [deleteCredit]: the alert comes back and is matched again as if it had just landed (a sale Eri
+  /// is sure of logs itself; anything else waits in "Needs you").
+  Future<void> restoreCredit(BankEvent e) async {
+    await db.into(db.bankEvents).insert(e, mode: InsertMode.insertOrIgnore);
+    await autoMatch(e.id);
+  }
+
+  /// Receipt checks and old chat claims may point at an alert; foreign keys are on, so unlink before deleting.
+  Future<void> _unlink(int bankEventId) async {
+    await (db.update(
+      db.receiptChecks,
+    )..where((t) => t.bankEventId.equals(bankEventId))).write(const ReceiptChecksCompanion(bankEventId: Value(null)));
+    await (db.update(
+      db.paymentClaims,
+    )..where((t) => t.bankEventId.equals(bankEventId))).write(const PaymentClaimsCompanion(bankEventId: Value(null)));
+  }
 
   // ── expenses (debits) ────────────────────────────────────────────────────
 
@@ -223,15 +255,7 @@ class Sales {
     final e = await (db.select(db.bankEvents)..where((t) => t.id.equals(bankEventId))).getSingleOrNull();
     if (e == null || e.direction != 'debit') return null;
     final x = await (db.select(db.expenses)..where((t) => t.bankEventId.equals(e.id))).getSingleOrNull();
-    // receipt checks and old claims only point at credits, but foreign keys are on, so unlink just in case
-    await (db.update(db.receiptChecks)..where(
-          (t) => t.bankEventId.equals(e.id),
-        ))
-        .write(const ReceiptChecksCompanion(bankEventId: Value(null)));
-    await (db.update(db.paymentClaims)..where(
-          (t) => t.bankEventId.equals(e.id),
-        ))
-        .write(const PaymentClaimsCompanion(bankEventId: Value(null)));
+    await _unlink(e.id);
     await (db.delete(db.expenses)..where((t) => t.bankEventId.equals(e.id))).go();
     await (db.delete(db.bankEvents)..where((t) => t.id.equals(e.id))).go();
     return (event: e, expense: x);
