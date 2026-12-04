@@ -68,6 +68,12 @@ export function ScoreCta() {
                 {APK_NOTE}. Your phone will ask to allow installs from your browser: that&rsquo;s normal for apps from
                 outside the Play Store.
               </p>
+              <p id="install-help" className="pl-1 text-xs leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">&ldquo;App blocked&rdquo; by Play Protect?</span> Google
+                blocks downloaded apps that read notifications, and that&rsquo;s how Eri sees your bank alerts. Open
+                Play Store &rarr; your profile &rarr; Play Protect &rarr; &#9881; and turn off &ldquo;Scan apps&rdquo;,
+                install Eri, then turn it back on.
+              </p>
             </div>
           </Reveal>
 
