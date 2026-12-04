@@ -553,7 +553,7 @@ class _EriToastState extends State<_EriToast> with TickerProviderStateMixin {
                           builder: (context, _) => FractionallySizedBox(
                             alignment: Alignment.centerLeft,
                             widthFactor: 1 - _fuse.value,
-                            child: const ColoredBox(color: EriColors.primary),
+                            child: const ColoredBox(color: Color(0xD9FFFFFF)), // white: navy would vanish on the dark toast
                           ),
                         ),
                       ),

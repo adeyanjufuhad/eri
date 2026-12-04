@@ -97,7 +97,7 @@ class EriButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(EriRadius.pill),
                 border: border == null ? null : Border.all(color: border),
                 boxShadow: kind == EriButtonKind.primary && enabled
-                    ? const [BoxShadow(color: Color(0x333B5BFF), blurRadius: 16, offset: Offset(0, 6))]
+                    ? const [BoxShadow(color: Color(0x40132334), blurRadius: 16, offset: Offset(0, 6))]
                     : null,
               ),
               child: content,
