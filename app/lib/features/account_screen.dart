@@ -60,6 +60,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  /// Forgot password: a code by email, a new password, and the vendor is signed in.
+  Future<void> _forgot() async {
+    final signedIn = await showEriSheet<bool>(context, (_) => ResetPasswordSheet(email: email.text));
+    if (signedIn != true || !mounted) return;
+    ref.invalidate(accountProvider);
+    setState(() => busy = true);
+    try {
+      await afterSignIn(context, ref);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).textTheme.bodyLarge?.copyWith(color: EriColors.mutedForeground, height: 1.45);
@@ -125,6 +138,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 validator: (v) => (v ?? '').length < 8 ? 'At least 8 characters' : null,
               ),
+              if (!creating)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: EriButton(
+                    label: 'Forgot password?',
+                    kind: EriButtonKind.ghost,
+                    small: true,
+                    onPressed: busy ? null : _forgot,
+                  ),
+                ),
               if (error != null) ...[
                 const SizedBox(height: 14),
                 EnterOnce(
@@ -172,11 +195,155 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 }
 
+/// Forgot password, in two steps on one sheet: email → "Send code"; then the 6-digit code from the email and a new
+/// password → signed in. Pops `true` once signed in.
+class ResetPasswordSheet extends ConsumerStatefulWidget {
+  const ResetPasswordSheet({super.key, this.email = ''});
+  final String email;
+
+  @override
+  ConsumerState<ResetPasswordSheet> createState() => _ResetPasswordSheetState();
+}
+
+class _ResetPasswordSheetState extends ConsumerState<ResetPasswordSheet> {
+  final _form = GlobalKey<FormState>();
+  late final email = TextEditingController(text: widget.email.trim());
+  final code = TextEditingController(), password = TextEditingController();
+  bool sent = false, busy = false, showPassword = false;
+  String? error;
+
+  @override
+  void dispose() {
+    email.dispose();
+    code.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() f) async {
+    if (!_form.currentState!.validate()) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await f();
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _send() => _run(() async {
+    await ref.read(authProvider).sendResetCode(email.text);
+    if (mounted) setState(() => sent = true);
+  });
+
+  Future<void> _reset() => _run(() async {
+    await ref.read(authProvider).resetPassword(email: email.text, code: code.text, newPassword: password.text);
+    if (mounted) Navigator.pop(context, true);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const muted = TextStyle(color: EriColors.mutedForeground, height: 1.4);
+    return Form(
+      key: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(sent ? 'Check your email' : 'Reset your password', style: display(22)),
+          const SizedBox(height: 6),
+          Text(
+            sent
+                ? 'If ${email.text.trim()} has an Eri account, a 6-digit code is on its way from Neon Auth. '
+                      'It can take a minute: check spam too.'
+                : 'Enter the email you signed up with. We’ll send you a code to set a new password.',
+            style: muted,
+          ),
+          const SizedBox(height: 18),
+          TextFormField(
+            controller: email,
+            enabled: !sent && !busy,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: field('Email', hint: 'you@yourstore.com'),
+            validator: (v) => RegExp(r'^\S+@\S+\.\S+$').hasMatch((v ?? '').trim()) ? null : 'Enter your email',
+          ),
+          if (sent) ...[
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: code,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              textInputAction: TextInputAction.next,
+              decoration: field('Code from the email', hint: '123456'),
+              validator: (v) => RegExp(r'^\d{4,8}$').hasMatch((v ?? '').trim()) ? null : 'Enter the code',
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: password,
+              obscureText: !showPassword,
+              autofillHints: const [AutofillHints.newPassword],
+              onFieldSubmitted: (_) => busy ? null : _reset(),
+              decoration: field('New password').copyWith(
+                helperText: 'At least 8 characters',
+                suffixIcon: GestureDetector(
+                  onTap: () => setState(() => showPassword = !showPassword),
+                  child: Semantics(
+                    button: true,
+                    label: showPassword ? 'Hide password' : 'Show password',
+                    child: Icon(showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                  ),
+                ),
+              ),
+              validator: (v) => (v ?? '').length < 8 ? 'At least 8 characters' : null,
+            ),
+          ],
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              error!,
+              style: TextStyle(
+                color: Theme.of(context).extension<EriVerdicts>()!.notReceived,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          EriButton(
+            label: busy ? 'One moment…' : (sent ? 'Set new password' : 'Send code'),
+            expand: true,
+            onPressed: busy ? null : (sent ? _reset : _send),
+          ),
+          if (sent)
+            Center(
+              child: EriButton(
+                label: 'Send a new code',
+                kind: EriButtonKind.ghost,
+                small: true,
+                onPressed: busy
+                    ? null
+                    : () {
+                        code.clear();
+                        _send();
+                      },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// After signing in: bring the account's books to this phone, or this phone's books to the account, then carry on
 /// to onboarding (or Today if it's already set up).
 Future<void> afterSignIn(BuildContext context, WidgetRef ref) async {
   final backup = ref.read(cloudBackupProvider);
   final db = ref.read(dbProvider);
+  // not matched up yet: no automatic backup may replace the account's books until this finishes
+  await backup.markSynced(false);
   try {
     final remote = await backup.fetch();
     final local = await hasBooks(db);
@@ -197,8 +364,11 @@ Future<void> afterSignIn(BuildContext context, WidgetRef ref) async {
     } else if (local) {
       await backup.upload();
     }
+    await backup.markSynced(true);
   } on AuthException catch (e) {
     if (context.mounted) showEriToast(context, '${e.message} Eri will try again later.');
+  } catch (_) {
+    if (context.mounted) showEriToast(context, 'Couldn’t reach your backup. Eri will try again later.');
   }
   ref.invalidate(backupAtProvider);
   if (!context.mounted) return;
@@ -230,6 +400,7 @@ class _AccountCardState extends ConsumerState<AccountCard> {
     setState(() => busy = true);
     try {
       await ref.read(cloudBackupProvider).upload();
+      await ref.read(cloudBackupProvider).markSynced(true); // the vendor chose this phone's books
       ref.invalidate(backupAtProvider);
       if (mounted) showEriToast(context, 'Backed up. Your books are safe in your account.');
     } on AuthException catch (e) {

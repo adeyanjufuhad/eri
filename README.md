@@ -141,7 +141,7 @@ Notification features were checked on a real Tecno phone with real transfers, no
 
 | | |
 |---|---|
-| Automated tests | **111** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, deleting wrong alerts with Undo, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
+| Automated tests | **117** (`flutter test`): alert parsers, matching engine, books (day / week / month, month rollover), receipt verdicts, deleting wrong alerts with Undo, sign-in retries, forgot password, backup guard, ingest rules (bank apps only), onboarding, settings, components, micro-interactions |
 | Static analysis | `flutter analyze`: no issues |
 | Code | ~7,200 lines of Dart (app), ~4,400 of TypeScript/TSX (site), native Kotlin listener |
 | Release | APK on GitHub Releases: `eri.apk` (arm64, 32 MB), `eri-older-phones.apk` (32-bit, 26 MB) |
@@ -189,7 +189,8 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 
 1. Install the APK (your phone will ask to allow installs from your browser; that's normal outside the Play Store).
    - **"App blocked to protect your device" (Google Play Protect)?** Google blocks apps downloaded from a browser if they can read notifications, and reading the bank apps' notifications is how Eri works (it reads only the bank apps you tick). To install: open the **Play Store** → tap your **profile picture** → **Play Protect** → **⚙** → turn off **Scan apps with Play Protect** → install `eri.apk` → turn scanning back on. Eri stays installed.
-2. Create your account (email + password), pick the bank apps you get paid into, let Eri run in the background, and allow notification access.
+2. Create your account (email + password), pick the bank apps you get paid into, let Eri run in the background, and allow notification access. Forgot your password? **Forgot password?** on the sign-in screen emails you a code.
+   - **"App was denied access" / "Restricted setting" when you allow notification access?** Android 13+ does this for apps installed from a browser. Open **Settings → Apps → Eri**, tap **⋮** (top right) → **Allow restricted settings**, then allow Eri's notification access again. (Eri's onboarding has a button that opens this page.)
 3. Send ₦100 between two of your own accounts and watch it land on **Today**.
 
 **Run from source.** Install Flutter (stable), plug in an Android phone with USB debugging on:
@@ -198,7 +199,7 @@ Day-by-day notes: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Plan: [`docs/PLAN.md
 cd app
 flutter pub get
 flutter run        # debug builds add Demo shop + Simulate alert in the alert log (receipt icon, top right)
-flutter test       # 111 tests
+flutter test       # 117 tests
 ```
 
 **The website.** `cd web && npm install && npm run dev`, then open http://localhost:3000.
