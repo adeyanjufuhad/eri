@@ -9,6 +9,7 @@ import 'package:eri/features/sheets.dart';
 import 'package:eri/features/widgets.dart';
 import 'package:eri/matching/matcher.dart';
 import 'package:eri/providers.dart';
+import 'package:eri/theme/african.dart';
 import 'package:eri/theme/eri_theme.dart';
 import 'package:eri/theme/logo.dart';
 import 'package:eri/theme/bento.dart';
@@ -100,6 +101,8 @@ class HomeScreen extends ConsumerWidget {
                   BentoTile(
                     color: EriColors.navy,
                     dark: true,
+                    // indigo adire cloth: strongest in the top-right corner, gone before it reaches the amount
+                    background: const AdireTexture(),
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

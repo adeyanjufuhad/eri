@@ -74,6 +74,11 @@ export function ScoreCta() {
                 Play Store &rarr; your profile &rarr; Play Protect &rarr; &#9881; and turn off &ldquo;Scan apps&rdquo;,
                 install Eri, then turn it back on.
               </p>
+              <p className="pl-1 text-xs leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">&ldquo;App was denied access&rdquo; when you turn on bank
+                alerts?</span> Open Settings &rarr; Apps &rarr; Eri, tap &#8942; (top right) &rarr; &ldquo;Allow
+                restricted settings&rdquo;, then turn on Eri&rsquo;s notification access again.
+              </p>
             </div>
           </Reveal>
 

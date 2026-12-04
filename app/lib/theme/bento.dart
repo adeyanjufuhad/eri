@@ -57,7 +57,11 @@ class BentoTile extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(16),
     this.semanticLabel,
+    this.background,
   });
+
+  /// Painted behind the content and clipped to the tile (e.g. the adire texture on the money tile).
+  final Widget? background;
 
   final Widget child;
   final Color color;
@@ -75,7 +79,17 @@ class BentoTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(color: color, borderRadius: r),
-        child: Padding(padding: padding, child: child),
+        child: background == null
+            ? Padding(padding: padding, child: child)
+            : Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(borderRadius: r, child: background),
+                  ),
+                  Padding(padding: padding, child: child),
+                ],
+              ),
       ),
     );
     if (onTap != null) tile = PressScale(child: Semantics(button: true, child: tile));

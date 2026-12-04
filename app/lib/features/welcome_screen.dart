@@ -116,13 +116,42 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   EriStep(
                     title: 'Turn on bank alerts',
-                    body: Text(
-                      granted
-                          ? 'Bank alerts are already on. You’re ready.'
-                          : 'Android will ask you to turn on “Eri bank alerts”. You can turn it off any time, and '
-                                'Eri never asks for your bank login.',
-                      style: muted,
-                    ),
+                    body: granted
+                        ? Text('Bank alerts are already on. You’re ready.', style: muted)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Android will ask you to turn on “Eri bank alerts”. You can turn it off any time, '
+                                'and Eri never asks for your bank login.',
+                                style: muted,
+                              ),
+                              const SizedBox(height: 12),
+                              // Android 13+ blocks this for apps installed from a browser until the owner allows it
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    const TextSpan(
+                                      text: 'Android says “App was denied access” or “Restricted setting”? ',
+                                      style: TextStyle(fontWeight: FontWeight.w600, color: EriColors.foreground),
+                                    ),
+                                    const TextSpan(
+                                      text:
+                                          'It does that for apps downloaded from a browser. Open Eri’s App info, tap ⋮ '
+                                          '(top right) → “Allow restricted settings”, then come back and try again.',
+                                    ),
+                                  ],
+                                ),
+                                style: muted?.copyWith(fontSize: 14),
+                              ),
+                              EriButton(
+                                label: 'Open Eri’s App info',
+                                kind: EriButtonKind.ghost,
+                                small: true,
+                                onPressed: () => ref.read(bridgeProvider).openAppSettings(),
+                              ),
+                            ],
+                          ),
                   ),
                 ],
                 finish: granted

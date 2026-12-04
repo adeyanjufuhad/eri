@@ -57,19 +57,50 @@ class EriAuth {
   Future<Account> signIn({required String email, required String password}) =>
       _enter('sign-in/email', {'email': email.trim(), 'password': password});
 
-  Future<Account> _enter(String path, Map<String, String> body) async {
-    final http.Response r;
-    try {
-      r = await _http
-          .post(
-            Uri.parse('$authUrl/$path'),
-            headers: {'Content-Type': 'application/json', 'Origin': _origin},
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 20));
-    } catch (_) {
-      throw const AuthException('Couldn’t reach Eri. Check your data connection and try again.');
+  /// Forgot password, step 1: emails a 6-digit code to [email]. The service answers the same whether or not the
+  /// account exists, so nobody can use this to find out who has an Eri account.
+  Future<void> sendResetCode(String email) async {
+    final r = await _post('forget-password/email-otp', {'email': email.trim()});
+    if (r.statusCode != 200) throw AuthException(_message(r));
+  }
+
+  /// Forgot password, step 2: the emailed [code] sets [newPassword], then signs in with it.
+  Future<Account> resetPassword({required String email, required String code, required String newPassword}) async {
+    final r = await _post('email-otp/reset-password', {
+      'email': email.trim(),
+      'otp': code.trim(),
+      'password': newPassword,
+    });
+    if (r.statusCode != 200) throw AuthException(_message(r));
+    return signIn(email: email, password: newPassword);
+  }
+
+  /// POST to the auth service. A 5xx is retried once after a short pause: the database behind it sleeps when
+  /// idle, and the first request after a nap can fail while it wakes.
+  Future<http.Response> _post(String path, Map<String, String> body) async {
+    for (var attempt = 0; ; attempt++) {
+      final http.Response r;
+      try {
+        r = await _http
+            .post(
+              Uri.parse('$authUrl/$path'),
+              headers: {'Content-Type': 'application/json', 'Origin': _origin},
+              body: jsonEncode(body),
+            )
+            .timeout(const Duration(seconds: 20));
+      } catch (_) {
+        throw const AuthException('Couldn’t reach Eri. Check your data connection and try again.');
+      }
+      if (r.statusCode < 500 || attempt >= 1) return r;
+      await Future<void>.delayed(retryPause);
     }
+  }
+
+  /// How long to wait before retrying a server error (shorter in tests).
+  static Duration retryPause = const Duration(milliseconds: 1500);
+
+  Future<Account> _enter(String path, Map<String, String> body) async {
+    final r = await _post(path, body);
     if (r.statusCode != 200) throw AuthException(_message(r));
     final cookie = sessionCookie(r.headers['set-cookie']);
     if (cookie == null) throw const AuthException('Sign-in didn’t complete. Please try again.');
@@ -164,7 +195,11 @@ String _message(http.Response r) {
     'PASSWORD_TOO_SHORT' => 'Use a password of at least 8 characters.',
     'PASSWORD_TOO_LONG' => 'That password is too long.',
     'INVALID_EMAIL' => 'Check the email address.',
+    'INVALID_OTP' => 'That code isn’t right. Check the email and try again.',
+    'OTP_EXPIRED' => 'That code has expired. Send a new one.',
+    'TOO_MANY_ATTEMPTS' => 'Too many wrong codes. Send a new one.',
     _ when r.statusCode == 429 => 'Too many tries. Wait a minute and try again.',
+    _ when r.statusCode >= 500 => 'Eri’s server is waking up. Wait a few seconds and try again.',
     _ => 'Something went wrong (${r.statusCode}). Please try again.',
   };
 }

@@ -31,11 +31,22 @@ class CloudBackup {
     'Content-Type': 'application/json',
   };
 
-  /// This account's backup, or null if it has none yet.
+  /// This account's backup, or null if it has none yet. A 5xx (the database waking from a nap) is retried once.
   Future<RemoteBackup?> fetch() async {
-    final r = await _http
-        .get(Uri.parse('$canaryApiUrl/vendor_backups?select=snapshot,updated_at,device'), headers: await _headers())
-        .timeout(const Duration(seconds: 30));
+    late http.Response r;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        r = await _http
+            .get(Uri.parse('$canaryApiUrl/vendor_backups?select=snapshot,updated_at,device'), headers: await _headers())
+            .timeout(const Duration(seconds: 30));
+      } on AuthException {
+        rethrow;
+      } catch (_) {
+        throw const AuthException('Couldn’t reach your backup. Check your data connection.');
+      }
+      if (r.statusCode < 500) break;
+      if (attempt == 0) await Future<void>.delayed(EriAuth.retryPause);
+    }
     if (r.statusCode != 200) throw AuthException('Couldn’t read your backup (${r.statusCode}).');
     final rows = jsonDecode(r.body) as List;
     if (rows.isEmpty) return null;
@@ -82,9 +93,38 @@ class CloudBackup {
     _soon?.cancel();
     _soon = Timer(after, () async {
       try {
-        if (await auth.current() != null) await upload();
+        if (await auth.current() == null) return;
+        if (await synced() || await catchUp()) await upload();
       } catch (_) {}
     });
+  }
+
+  static const _syncedKey = 'backup_synced';
+
+  /// True once this phone and the account were matched up after signing in (backup restored, or this phone's
+  /// books sent up, or the vendor chose). Until then an automatic backup must not run: if reading the backup
+  /// failed at sign-in, uploading this phone's books could replace a good backup with an empty phone.
+  /// No value at all means a phone signed in before this check existed: it was matched up then, so it counts.
+  Future<bool> synced() async => await db.setting(_syncedKey) != '0';
+
+  Future<void> markSynced(bool v) => db.setSetting(_syncedKey, v ? '1' : '0');
+
+  /// Finishes what sign-in couldn't (e.g. the backup read failed). Returns true when an upload is now safe.
+  /// No backup yet → this phone's books are the account's. Backup and an empty phone → restore it.
+  /// Both have books → leave it for the vendor (Settings → Back up now, or the choice at the next sign-in).
+  Future<bool> catchUp() async {
+    final remote = await fetch();
+    final local = await hasBooks(db);
+    if (remote == null) {
+      await markSynced(true);
+      return local;
+    }
+    if (!local) {
+      await restore(remote);
+      await markSynced(true);
+      return false;
+    }
+    return false;
   }
 
   void dispose() => _soon?.cancel();

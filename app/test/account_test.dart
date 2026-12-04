@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:eri/account/auth.dart';
+import 'package:eri/account/cloud_backup.dart';
 import 'package:eri/account/snapshot.dart';
 import 'package:eri/data/db.dart';
 import 'package:eri/listener/ingest.dart';
@@ -155,6 +156,79 @@ void main() {
       expect(await fail('PASSWORD_TOO_SHORT', 400), contains('8 characters'));
     });
 
+    test('a server error (the database waking up) is retried once, then explained', () async {
+      EriAuth.retryPause = Duration.zero;
+      var calls = 0;
+      http.Response ok() => http.Response(
+        jsonEncode({
+          'user': {'email': 'ada@shop.ng', 'name': 'Adaeze Stores'},
+        }),
+        200,
+        headers: {'set-cookie': '$cookie; Path=/'},
+      );
+      final flaky = EriAuth(MemStore(), client: MockClient((_) async => ++calls == 1 ? http.Response('', 500) : ok()));
+      expect((await flaky.signIn(email: 'ada@shop.ng', password: 'longenough')).email, 'ada@shop.ng');
+      expect(calls, 2);
+
+      calls = 0;
+      final down = EriAuth(
+        MemStore(),
+        client: MockClient((_) async {
+          calls++;
+          return http.Response('', 500);
+        }),
+      );
+      await expectLater(
+        down.signIn(email: 'ada@shop.ng', password: 'longenough'),
+        throwsA(isA<AuthException>().having((e) => e.message, 'message', contains('waking up'))),
+      );
+      expect(calls, 2); // one retry, not a loop
+    });
+
+    test('forgot password: a code by email, then the new password signs you in', () async {
+      final paths = <String>[];
+      final bodies = <Map<String, dynamic>>[];
+      final store = MemStore();
+      final auth = EriAuth(
+        store,
+        client: MockClient((r) async {
+          paths.add(r.url.path.split('/auth/').last);
+          bodies.add(jsonDecode(r.body) as Map<String, dynamic>);
+          expect(r.headers['Origin'], isNotNull);
+          if (r.url.path.endsWith('/email-otp/reset-password') && bodies.last['otp'] != '123456') {
+            return http.Response(jsonEncode({'code': 'INVALID_OTP'}), 400);
+          }
+          if (r.url.path.endsWith('/sign-in/email')) {
+            return http.Response(
+              jsonEncode({
+                'user': {'email': 'ada@shop.ng', 'name': 'Adaeze Stores'},
+              }),
+              200,
+              headers: {'set-cookie': '$cookie; Path=/'},
+            );
+          }
+          return http.Response('{"success":true}', 200);
+        }),
+      );
+
+      await auth.sendResetCode(' ada@shop.ng ');
+      expect(paths.last, 'forget-password/email-otp');
+      expect(bodies.last, {'email': 'ada@shop.ng'});
+
+      await expectLater(
+        auth.resetPassword(email: 'ada@shop.ng', code: '000000', newPassword: 'brandnew99'),
+        throwsA(isA<AuthException>().having((e) => e.message, 'message', contains('code isn’t right'))),
+      );
+      expect(store.m['account_cookie'], isNull);
+
+      final acct = await auth.resetPassword(email: 'ada@shop.ng', code: ' 123456 ', newPassword: 'brandnew99');
+      expect(acct.email, 'ada@shop.ng');
+      expect(paths.sublist(paths.length - 2), ['email-otp/reset-password', 'sign-in/email']);
+      expect(bodies[bodies.length - 2], {'email': 'ada@shop.ng', 'otp': '123456', 'password': 'brandnew99'});
+      expect(bodies.last['password'], 'brandnew99');
+      expect(store.m['account_cookie'], cookie);
+    });
+
     test('sign out forgets the session even offline', () async {
       final store = MemStore()
         ..m['account_cookie'] = cookie
@@ -170,6 +244,80 @@ void main() {
       final exp = DateTime(2026, 12, 2, 12);
       expect(jwtExpiry(fakeJwt(exp)), exp);
       expect(jwtExpiry('not-a-jwt'), isNull);
+    });
+  });
+
+  group('backup guard', () {
+    late EriDb phone;
+    setUp(() => phone = EriDb(NativeDatabase.memory()));
+    tearDown(() => phone.close());
+
+    /// A signed-in phone talking to a fake Data API that holds [remote] (null: no backup yet).
+    CloudBackup backupWith(Map<String, dynamic>? remote, List<String> methods) {
+      final store = MemStore()
+        ..m['account_cookie'] = 'c=1'
+        ..m['account_email'] = 'ada@shop.ng';
+      final client = MockClient((r) async {
+        if (r.url.path.endsWith('/get-session')) {
+          return http.Response(
+            '{}',
+            200,
+            headers: {'set-auth-jwt': fakeJwt(DateTime.now().add(const Duration(minutes: 15)))},
+          );
+        }
+        methods.add(r.method);
+        if (r.method == 'GET') {
+          return http.Response(
+            jsonEncode([
+              if (remote != null) {'snapshot': remote, 'updated_at': '2026-12-04T08:30:00Z', 'device': null},
+            ]),
+            200,
+          );
+        }
+        return http.Response('', 201);
+      });
+      return CloudBackup(phone, EriAuth(store, client: client), client: client);
+    }
+
+    Future<Map<String, dynamic>> booksWithAGown() async {
+      final other = EriDb(NativeDatabase.memory());
+      await Sales(other).addProduct(name: 'Ankara Gown', sellPriceKobo: 2500000, costKobo: 1750000, qty: 4);
+      final snap = await exportSnapshot(other);
+      await other.close();
+      return jsonDecode(jsonEncode(snap)) as Map<String, dynamic>;
+    }
+
+    test('a phone signed in before this check keeps backing up', () async {
+      expect(await backupWith(null, []).synced(), isTrue);
+    });
+
+    test('if the backup read failed at sign-in, an empty phone restores instead of overwriting it', () async {
+      final methods = <String>[];
+      final b = backupWith(await booksWithAGown(), methods);
+      await b.markSynced(false);
+      expect(await b.catchUp(), isFalse); // nothing to upload
+      expect(methods, ['GET']); // never a POST over the good backup
+      expect((await phone.select(phone.products).getSingle()).name, 'Ankara Gown');
+      expect(await b.synced(), isTrue);
+    });
+
+    test('no backup yet: this phone’s books become the account’s', () async {
+      await Sales(phone).addProduct(name: 'Adire', sellPriceKobo: 1800000, costKobo: 1200000, qty: 6);
+      final b = backupWith(null, []);
+      await b.markSynced(false);
+      expect(await b.catchUp(), isTrue);
+      expect(await b.synced(), isTrue);
+    });
+
+    test('both have books: nothing is replaced automatically', () async {
+      await Sales(phone).addProduct(name: 'Adire', sellPriceKobo: 1800000, costKobo: 1200000, qty: 6);
+      final methods = <String>[];
+      final b = backupWith(await booksWithAGown(), methods);
+      await b.markSynced(false);
+      expect(await b.catchUp(), isFalse);
+      expect(methods, ['GET']);
+      expect((await phone.select(phone.products).getSingle()).name, 'Adire');
+      expect(await b.synced(), isFalse);
     });
   });
 }
