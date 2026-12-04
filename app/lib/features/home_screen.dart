@@ -258,7 +258,10 @@ class HomeScreen extends ConsumerWidget {
                               context,
                               (_) => ExpenseSheet(e, l.expense!),
                             ),
-                            _ => () => _reopen(context, ref, e),
+                            final EventLabel l => () => showEriSheet<void>(
+                              context,
+                              (_) => CreditSheet(e, status: l.text),
+                            ),
                           },
                         ),
                       ),
@@ -271,18 +274,6 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-Future<void> _reopen(BuildContext context, WidgetRef ref, BankEvent e) async {
-  final ok = await showEriConfirm(
-    context,
-    title: 'Change what this was?',
-    body:
-        '${naira(e.amountKobo)} from ${e.counterparty ?? 'this sender'} goes back to “Needs you”. If it was logged as a sale, the stock goes back too.',
-    confirm: 'Change it',
-    cancel: 'Keep',
-  );
-  if (ok) await ref.read(salesProvider).undo(e.id);
 }
 
 /// A credit Eri couldn't place on its own: its best guesses as one-tap chips, plus pick / not a sale / ignore.
@@ -360,7 +351,7 @@ class NeedsYouCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
+          Wrap(
             children: [
               EriButton(
                 label: 'Not a sale',
@@ -369,14 +360,18 @@ class NeedsYouCard extends ConsumerWidget {
                 onPressed: () => act(() => sales.notSale(e), 'Marked as not a sale'),
               ),
               if (e.counterparty != null)
-                Flexible(
-                  child: EriButton(
-                    label: 'Always ignore ${e.counterparty}',
-                    kind: EriButtonKind.ghost,
-                    small: true,
-                    onPressed: () => act(() => sales.ignoreSender(e), 'Ignoring ${e.counterparty} from now on'),
-                  ),
+                EriButton(
+                  label: 'Always ignore ${e.counterparty}',
+                  kind: EriButtonKind.ghost,
+                  small: true,
+                  onPressed: () => act(() => sales.ignoreSender(e), 'Ignoring ${e.counterparty} from now on'),
                 ),
+              EriButton(
+                label: 'Delete',
+                kind: EriButtonKind.danger,
+                small: true,
+                onPressed: () => deleteCredit(context, ref, e),
+              ),
             ],
           ),
         ],
@@ -464,11 +459,6 @@ class EventTile extends StatelessWidget {
     final status = label?.text ?? (credit ? 'Needs you' : null);
     return EriRow(
       onTap: onReopen,
-      leading: Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: credit ? v.landed : EriColors.mutedForeground),
-      ),
       title: Text(e.counterparty ?? (credit ? 'Credit' : 'Debit'), maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

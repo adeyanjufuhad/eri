@@ -42,10 +42,39 @@ void main() {
     expect(cats, ['dispatch', 'supplier', 'supplier']);
   });
 
-  test('receipt check: edited screenshot → mismatch, stored without the image', () async {
+  test('a wrong debit can be deleted (alert + expense gone, never read in again) and Undo puts it back', () async {
+    final sales = Sales(db);
+    final alert = n('team.opay.pay', 'OPay', 'You sent ₦4,150.00 to GIG LOGISTICS.', 0);
+    await ingest(db, [alert], sales: sales);
+    final ev = await db.select(db.bankEvents).getSingle();
+    final before = await db.select(db.expenses).getSingle();
+
+    final gone = await sales.deleteDebit(ev.id);
+    expect(gone, isNotNull);
+    expect(await db.select(db.bankEvents).get(), isEmpty);
+    expect(await db.select(db.expenses).get(), isEmpty);
+
+    // the same notification replayed from the queue stays out
+    expect(await ingest(db, [alert], sales: sales), 0);
+    expect(await db.select(db.bankEvents).get(), isEmpty);
+
+    await sales.restoreDebit(gone!);
+    expect((await db.select(db.bankEvents).getSingle()).id, ev.id);
+    expect(await db.select(db.expenses).getSingle(), before);
+  });
+
+  test('only debits can be deleted: a credit is left alone', () async {
+    final sales = Sales(db);
     await ingest(db, [
-      n('com.moniepoint.personal', 'Moniepoint', 'Credit Alert! NGN 4,500.00 from TUNDE BAKARE.', 9),
-    ]);
+      n('com.moniepoint.personal', 'Moniepoint', 'Credit Alert! NGN 4,500.00 from TUNDE BAKARE.', 0),
+    ], sales: sales);
+    final ev = await db.select(db.bankEvents).getSingle();
+    expect(await sales.deleteDebit(ev.id), isNull);
+    expect(await db.select(db.bankEvents).get(), hasLength(1));
+  });
+
+  test('receipt check: edited screenshot → mismatch, stored without the image', () async {
+    await ingest(db, [n('com.moniepoint.personal', 'Moniepoint', 'Credit Alert! NGN 4,500.00 from TUNDE BAKARE.', 9)]);
     final r = await Receipts(db).checkText(
       'Transfer receipt\nAmount  ₦45,000.00\nSender  TUNDE BAKARE\nMoniepoint\n24 Nov 2026 · 2:14 PM',
       imageHash: 'abc',

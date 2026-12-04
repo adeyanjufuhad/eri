@@ -53,6 +53,35 @@ void main() {
     expect(match.confirmedByUser, isFalse);
   });
 
+  test('deleting a credit takes its sale back (stock returns), and Undo matches it again', () async {
+    final gown = await sales.addProduct(
+      name: 'Ankara Gown',
+      aliases: 'gown',
+      sellPriceKobo: 2500000,
+      costKobo: 1750000,
+      qty: 4,
+    );
+    final a = alert('You have received ₦25,000.00 from CHIOMA OKAFOR. Narration: ankara gown');
+    await ingest(db, [a], sales: sales);
+    expect((await product(gown)).qtyOnHand, 3);
+
+    final gone = await sales.deleteCredit((await lastEvent()).id);
+    expect(gone, isNotNull);
+    expect(await db.select(db.bankEvents).get(), isEmpty);
+    expect(await db.select(db.matches).get(), isEmpty);
+    expect(await db.select(db.orders).get(), isEmpty);
+    expect((await product(gown)).qtyOnHand, 4);
+
+    // the same notification replayed from the queue stays out
+    expect(await ingest(db, [a], sales: sales), 0);
+    expect(await db.select(db.bankEvents).get(), isEmpty);
+
+    await sales.restoreCredit(gone!);
+    expect((await lastEvent()).id, gone.id);
+    expect((await product(gown)).qtyOnHand, 3);
+    expect((await db.select(db.orders).getSingle()).status, 'paid');
+  });
+
   test('an order set up ahead is paid by its code', () async {
     final adire = await sales.addProduct(name: 'Adire Two-piece', sellPriceKobo: 1800000, costKobo: 1200000, qty: 6);
     final o = await sales.createOrder(customer: 'Amaka Eze', lines: [SaleLine(adire, 2)], deliveryFeeKobo: 300000);

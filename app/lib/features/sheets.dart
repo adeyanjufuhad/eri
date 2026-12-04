@@ -91,7 +91,102 @@ class ExpenseSheet extends ConsumerWidget {
             ),
         ],
       ),
+      const SizedBox(height: 24),
+      const EriDivider(),
+      const SizedBox(height: 12),
+      const Text(
+        'Not your money, or counted twice? Delete it and it leaves your alerts and your books.',
+        style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
+      ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: EriButton(
+          label: 'Delete this debit',
+          kind: EriButtonKind.danger,
+          small: true,
+          onPressed: () async {
+            final sales = ref.read(salesProvider);
+            final gone = await sales.deleteDebit(e.id);
+            if (!context.mounted) return;
+            if (gone != null) {
+              showEriToast(
+                context,
+                'Deleted ${naira(e.amountKobo)} to ${e.counterparty ?? 'someone'}.',
+                onUndo: () => sales.restoreDebit(gone),
+              );
+            }
+            Navigator.pop(context);
+          },
+        ),
+      ),
     ],
+  );
+}
+
+/// A credit Eri already placed (a sale, an order, "not a sale"): change what it was, or delete it.
+class CreditSheet extends ConsumerWidget {
+  const CreditSheet(this.e, {super.key, this.status});
+  final BankEvent e;
+  final String? status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('${naira(e.amountKobo)} from ${e.counterparty ?? 'someone'}', style: display(20)),
+      if (status != null) ...[
+        const SizedBox(height: 4),
+        Text(status!, style: const TextStyle(color: EriColors.mutedForeground)),
+      ],
+      const SizedBox(height: 20),
+      EriButton(
+        label: 'Change what this was',
+        kind: EriButtonKind.secondary,
+        expand: true,
+        onPressed: () {
+          ref.read(salesProvider).undo(e.id);
+          Navigator.pop(context);
+        },
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'It goes back to “Needs you”. If it was logged as a sale, the stock goes back too.',
+        style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
+      ),
+      const SizedBox(height: 24),
+      const EriDivider(),
+      const SizedBox(height: 12),
+      const Text(
+        'A test transfer, your own money, or counted twice? Delete it and it leaves your alerts and your books.',
+        style: TextStyle(color: EriColors.mutedForeground, height: 1.4),
+      ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: EriButton(
+          label: 'Delete this credit',
+          kind: EriButtonKind.danger,
+          small: true,
+          onPressed: () async {
+            await deleteCredit(context, ref, e);
+            if (context.mounted) Navigator.pop(context);
+          },
+        ),
+      ),
+    ],
+  );
+}
+
+/// Deletes a credit (taking back its sale first) and offers Undo. Used by the "Needs you" card and [CreditSheet].
+Future<void> deleteCredit(BuildContext context, WidgetRef ref, BankEvent e) async {
+  final sales = ref.read(salesProvider);
+  final gone = await sales.deleteCredit(e.id);
+  if (gone == null || !context.mounted) return;
+  showEriToast(
+    context,
+    'Deleted ${naira(e.amountKobo)} from ${e.counterparty ?? 'someone'}.',
+    onUndo: () => sales.restoreCredit(gone),
   );
 }
 
