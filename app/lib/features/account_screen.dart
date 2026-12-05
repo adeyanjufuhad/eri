@@ -258,7 +258,7 @@ class _ResetPasswordSheetState extends ConsumerState<ResetPasswordSheet> {
           Text(
             sent
                 ? 'If ${email.text.trim()} has an Eri account, a 6-digit code is on its way from Neon Auth. '
-                      'It can take a minute: check spam too.'
+                      'It can take a minute (check spam too), and it works for 5 minutes.'
                 : 'Enter the email you signed up with. We’ll send you a code to set a new password.',
             style: muted,
           ),
